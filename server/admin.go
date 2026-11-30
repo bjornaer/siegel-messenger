@@ -65,8 +65,7 @@ func adminMain(args []string, out io.Writer) int {
 	defer db.Close()
 	s := newServer(cfg, db)
 	s.blobs = cfg.s3
-	b := bao{addr: cfg.baoAddr, token: cfg.baoToken}
-	s.hmacPhone = b.hmacPhone // issue-code needs the number's hash (ID-05)
+	s.useBao(cfg) // issue-code needs the number's hash (ID-05)
 	if err := s.admin(ctx, args, out); err != nil {
 		fmt.Fprintln(out, "error:", err)
 		return 1
@@ -238,13 +237,13 @@ func (s *server) admin(ctx context.Context, args []string, out io.Writer) error 
 		if s.cfg.reviewPhone == "" {
 			return errors.New("SIEGEL_REVIEW_PHONE isn't set")
 		}
-		h, err := s.hmacPhone(ctx, s.cfg.reviewPhone)
+		_, hs, err := s.numberHashes(ctx, s.cfg.reviewPhone)
 		if err != nil {
 			return err
 		}
 		var name, since string
 		err = s.db.QueryRow(ctx, `SELECT coalesce((SELECT name FROM usernames WHERE account_id = a.id AND quarantined_until IS NULL), ''),
-			created_day::text FROM accounts a WHERE phone_hmac = $1`, h).Scan(&name, &since)
+			created_day::text FROM accounts a WHERE phone_hmac = ANY($1)`, hs).Scan(&name, &since)
 		if errors.Is(err, pgx.ErrNoRows) {
 			fmt.Fprintln(out, "no account uses the review number")
 			return nil

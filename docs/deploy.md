@@ -75,6 +75,26 @@ curl -XPOST https://siegel.schlk.in/siegel.v1.RegistrationService/RequestOtp \
   -H 'Content-Type: application/json' -d '{"phoneE164":"+34600000000"}'   # {} = OK
 ```
 
+### Replacing OpenBao (2026-11-30: bao's unseal key was lost)
+
+`bao` still runs unsealed; `bao2` replaces it. Its unseal key is in `openbao-unseal.key` (operator's
+machine, never committed) and the password manager. **Don't restart `bao`** (no reboot, Docker held
+with `apt-mark hold`, no OpenBao image bump) until the move below is done.
+
+1. Done: `bao2` initialized, keys created, `SIEGEL_BAO2_ADDR`/`SIEGEL_BAO2_TOKEN` in `.env`. The server
+   hashes numbers under bao2's pepper and still finds ones stored under bao's (`phone_pepper` 1 vs 2);
+   each moves when the number is seen: sign-in, number change, or the app's `ConfirmNumber` after it
+   updates. Discovery uses bao2's keys; an app listed before shows again once it confirms.
+2. Apps from the release with `KNOWN_AS_KEYS` trust both AS keys. Once most run it: raise
+   `SIEGEL_ANDROID_MIN_BUILD` to that build, then `SIEGEL_AS_SIGNER=new` in `.env` and
+   `docker compose up -d server`: new accounts are signed by bao2.
+3. Progress: `docker compose exec postgres psql -U postgres -c "SELECT phone_pepper, count(*) FROM
+   accounts WHERE phone_hmac IS NOT NULL GROUP BY 1"`. When the 1s left are only long-inactive
+   accounts (or if bao seals anyway), remove `bao` and its token from `.env`; unmoved accounts start
+   over at their next sign-in. Then the reboot is safe: unseal `bao2` after it.
+
+After a reboot: `docker compose exec bao2 bao operator unseal -address=http://127.0.0.1:8200`.
+
 ## 4. GatewayAPI
 
 1. Check which platform the account is on. EU (`gatewayapi.eu`) is the default. For a `.com`

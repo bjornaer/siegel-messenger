@@ -256,7 +256,9 @@ impl SiegelCore {
             .ok_or_else(missing)?
             .try_into()
             .map_err(|_| missing())?;
-        let mls = Mls::load(provider(s), &signer, &credential, as_pub).map_err(mls_err)?;
+        let mut trusted = vec![as_pub];
+        trusted.extend(crate::KNOWN_AS_KEYS.iter().filter(|k| **k != as_pub));
+        let mls = Mls::load(provider(s), &signer, &credential, trusted).map_err(mls_err)?;
         f(&mls, s)
     }
 
@@ -974,6 +976,7 @@ impl SiegelCore {
             let _ = self.set_minor(self.minor()).await;
         }
         let _ = self.ensure_key_packages().await;
+        let _ = self.confirm_number().await;
         let _ = self.expire_view_once(); // M9: unopened for 14 days
         let _ = self.ensure_own_devices().await; // M8: our linked devices in every conversation
         if self.is_linked_device() {

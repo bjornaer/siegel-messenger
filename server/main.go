@@ -28,64 +28,67 @@ import (
 
 // config holds every value the spec marks [default]; each is overridable by env.
 type config struct {
-	dev           bool   // stubs device attestation (and SMS / push when their credentials are unset)
-	domain        string // set: TLS 1.3 on :8443 with Let's Encrypt, ACME + redirect on :8080
-	certDir       string
-	dbURL         string
-	baoAddr       string // OpenBao holds the phone pepper and AS signing key (SEC-05)
-	baoToken      string
-	smsToken      string // GatewayAPI
-	smsURL        string
-	smsSender     string
-	sevenKey      string   // seven.io
-	smsProviders  []string // order to try them in; only those with a key are used
-	otpTTL        time.Duration
-	otpAttempts   int
-	otpPerNumber  int           // per hour
-	otpPerDay     int           // per number per day: the hard cap on resends
-	otpResendWait time.Duration // first resend wait; doubles each time
-	otpPerIP      int           // per hour
-	verifyPerIP   int           // per hour
-	lookupPerDay  int           // per account
-	claimPerDay   int           // KeyPackage claims per account
-	sealedPerIP   int           // sealed-sender sends per IP per hour
-	newChatPerDay int           // CMP-04: new conversations per account per day
-	smsDailyCap   int
-	denyPrefixes  []string
-	userMin       int
-	userMax       int
-	userChangeDay int
-	userQuarDay   int
-	lockAttempts  int
-	lockLockout   time.Duration
-	lockLapseDay  int
-	alertURL      string   // webhook for operator alerts (plain-text POST, e.g. an ntfy.sh topic)
-	otpAlertRate  float64  // ID-04: alert below this OTP completion rate over 24 h
-	otpAlertMin   int      // ...once at least this many OTPs were sent, to avoid noise
-	fcmKey        []byte   // Google service account JSON: FCM push (SRV-05) and Play Integrity (ID-02)
-	inactiveDays  int      // section 10: accounts with no device seen this long are deleted
-	contactEmail  string   // shown on the public privacy and deletion pages
-	reportsKey    string   // CMP-03: the moderators' age public key; empty = reporting off
-	consoleAddr   string   // M7: the moderation console's listen address; empty = off
-	webOrigin     string   // M8: the web app's origin (https://web.siegel.schlk.in); empty = no web app
-	webDir        string   // M8 part 5: where deploy.sh puts the built site (current -> a release)
-	vapidKey      string   // M8 part 6: Web Push signing key (siegel-admin vapid-keygen); empty = no web push
-	giphyKey      string   // GIF search through this server (gifs.go); empty = no GIFs
-	androidLatest int      // newest Android build in the Play Store (update banner)
-	androidMin    int      // Android builds below this must update
-	androidCerts  []string // SHA-256 of the app's signing certificates, for App Links
-	operator      string   // legal name and postal address for the privacy policy
-	reviewPhone   string   // app store review account: this number gets reviewCode, no SMS
-	reviewCode    string
-	s3            s3            // ARCH-06 attachment store
-	blobLife      time.Duration // MED-13
-	largeLife     time.Duration // MED-13 for blobs over 100 MB: they cost the most to keep
-	uploadsPerDay int           // per account
-	uploadMBDay   int           // per account, megabytes a day
-	discInitial   int           // DISC-06: OPRF evaluations per account per key period (first sync)
-	discDaily     int           // DISC-06: then per day
-	discPeriod    time.Duration // DISC-05: OPRF key rotation
-	discBucketMin int           // DISC-05: smallest directory bucket
+	dev      bool   // stubs device attestation (and SMS / push when their credentials are unset)
+	domain   string // set: TLS 1.3 on :8443 with Let's Encrypt, ACME + redirect on :8080
+	certDir  string
+	dbURL    string
+	baoAddr  string // OpenBao holds the phone pepper and AS signing key (SEC-05)
+	baoToken string
+	// Replacing OpenBao (docs/deploy.md): the new one takes the phone pepper and discovery keys
+	// at once; AS signing moves to it only with asSigner "new", once every app trusts its key.
+	bao2Addr, bao2Token, asSigner string
+	smsToken                      string // GatewayAPI
+	smsURL                        string
+	smsSender                     string
+	sevenKey                      string   // seven.io
+	smsProviders                  []string // order to try them in; only those with a key are used
+	otpTTL                        time.Duration
+	otpAttempts                   int
+	otpPerNumber                  int           // per hour
+	otpPerDay                     int           // per number per day: the hard cap on resends
+	otpResendWait                 time.Duration // first resend wait; doubles each time
+	otpPerIP                      int           // per hour
+	verifyPerIP                   int           // per hour
+	lookupPerDay                  int           // per account
+	claimPerDay                   int           // KeyPackage claims per account
+	sealedPerIP                   int           // sealed-sender sends per IP per hour
+	newChatPerDay                 int           // CMP-04: new conversations per account per day
+	smsDailyCap                   int
+	denyPrefixes                  []string
+	userMin                       int
+	userMax                       int
+	userChangeDay                 int
+	userQuarDay                   int
+	lockAttempts                  int
+	lockLockout                   time.Duration
+	lockLapseDay                  int
+	alertURL                      string   // webhook for operator alerts (plain-text POST, e.g. an ntfy.sh topic)
+	otpAlertRate                  float64  // ID-04: alert below this OTP completion rate over 24 h
+	otpAlertMin                   int      // ...once at least this many OTPs were sent, to avoid noise
+	fcmKey                        []byte   // Google service account JSON: FCM push (SRV-05) and Play Integrity (ID-02)
+	inactiveDays                  int      // section 10: accounts with no device seen this long are deleted
+	contactEmail                  string   // shown on the public privacy and deletion pages
+	reportsKey                    string   // CMP-03: the moderators' age public key; empty = reporting off
+	consoleAddr                   string   // M7: the moderation console's listen address; empty = off
+	webOrigin                     string   // M8: the web app's origin (https://web.siegel.schlk.in); empty = no web app
+	webDir                        string   // M8 part 5: where deploy.sh puts the built site (current -> a release)
+	vapidKey                      string   // M8 part 6: Web Push signing key (siegel-admin vapid-keygen); empty = no web push
+	giphyKey                      string   // GIF search through this server (gifs.go); empty = no GIFs
+	androidLatest                 int      // newest Android build in the Play Store (update banner)
+	androidMin                    int      // Android builds below this must update
+	androidCerts                  []string // SHA-256 of the app's signing certificates, for App Links
+	operator                      string   // legal name and postal address for the privacy policy
+	reviewPhone                   string   // app store review account: this number gets reviewCode, no SMS
+	reviewCode                    string
+	s3                            s3            // ARCH-06 attachment store
+	blobLife                      time.Duration // MED-13
+	largeLife                     time.Duration // MED-13 for blobs over 100 MB: they cost the most to keep
+	uploadsPerDay                 int           // per account
+	uploadMBDay                   int           // per account, megabytes a day
+	discInitial                   int           // DISC-06: OPRF evaluations per account per key period (first sync)
+	discDaily                     int           // DISC-06: then per day
+	discPeriod                    time.Duration // DISC-05: OPRF key rotation
+	discBucketMin                 int           // DISC-05: smallest directory bucket
 }
 
 func loadConfig() config {
@@ -96,6 +99,9 @@ func loadConfig() config {
 		dbURL:         os.Getenv("SIEGEL_DATABASE_URL"),
 		baoAddr:       os.Getenv("SIEGEL_BAO_ADDR"),
 		baoToken:      os.Getenv("SIEGEL_BAO_TOKEN"),
+		bao2Addr:      os.Getenv("SIEGEL_BAO2_ADDR"),
+		bao2Token:     os.Getenv("SIEGEL_BAO2_TOKEN"),
+		asSigner:      os.Getenv("SIEGEL_AS_SIGNER"),
 		smsToken:      os.Getenv("SIEGEL_GATEWAYAPI_TOKEN"),
 		smsURL:        env("SIEGEL_GATEWAYAPI_URL", "https://messaging.gatewayapi.eu/mobile/single", ok),
 		smsSender:     env("SIEGEL_SMS_SENDER", "Siegel", ok),
@@ -203,10 +209,7 @@ func main() {
 		fatal("migrate", "err", err)
 	}
 	s := newServer(cfg, db)
-	b := bao{addr: cfg.baoAddr, token: cfg.baoToken}
-	s.hmacPhone, s.signAS = b.hmacPhone, b.signAS
-	s.fetchASPublic = b.asPublicKey
-	s.disc.derive = b.hmac512
+	baos := s.useBao(cfg)
 	go s.listen(ctx)
 	var sms []smsProvider
 	for _, name := range cfg.smsProviders {
@@ -280,8 +283,10 @@ func main() {
 		time.Sleep(2 * time.Second)
 	}
 	s.blobs = cfg.s3
-	go s.janitor(ctx, b)
-	go s.watchSeal(ctx, b, time.Minute)
+	go s.janitor(ctx, baos)
+	for _, b := range baos {
+		go s.watchSeal(ctx, b, time.Minute)
+	}
 	// M7 part 5: the moderation console, on its own port; compose publishes it on the host's
 	// 127.0.0.1 only (reach it through an SSH tunnel).
 	if cfg.consoleAddr != "" {
@@ -321,6 +326,27 @@ func main() {
 	srv.TLSConfig.MinVersion = tls.VersionTLS13 // ARCH-02
 	slog.Info("listening with TLS", "addr", srv.Addr, "domain", cfg.domain)
 	fatal("server stopped", "err", srv.ListenAndServeTLS("", ""))
+}
+
+// useBao points the server at OpenBao. With a second one configured (replacing the first),
+// numbers hash under its pepper and are still found under the old one's while that answers.
+func (s *server) useBao(cfg config) []bao {
+	old := bao{addr: cfg.baoAddr, token: cfg.baoToken}
+	cur, signer := old, old
+	s.pepper = 1
+	if cfg.bao2Addr != "" && cfg.bao2Token != "" {
+		cur = bao{addr: cfg.bao2Addr, token: cfg.bao2Token}
+		s.hmacPhoneOld, s.pepper = old.hmacPhone, 2
+		if cfg.asSigner == "new" {
+			signer = cur
+		}
+	}
+	s.hmacPhone, s.disc.derive = cur.hmacPhone, cur.hmac512
+	s.signAS, s.fetchASPublic = signer.signAS, signer.asPublicKey
+	if cur == old {
+		return []bao{old}
+	}
+	return []bao{old, cur}
 }
 
 // routes is the whole public surface: registration is the only unauthenticated service.
@@ -436,7 +462,7 @@ func (s *server) cors(h http.Handler) http.Handler {
 }
 
 // janitor enforces the retention table in section 10 and keeps the OpenBao token alive.
-func (s *server) janitor(ctx context.Context, b bao) {
+func (s *server) janitor(ctx context.Context, baos []bao) {
 	for {
 		for _, q := range []string{
 			`DELETE FROM otps WHERE expires_at < now()`,
@@ -470,8 +496,10 @@ func (s *server) janitor(ctx context.Context, b bao) {
 		}
 		s.checkOtpRate(ctx)
 		s.expireInactive(ctx)
-		if err := b.renew(ctx); err != nil {
-			slog.Warn("openbao token renew", "err", err) // expected for the non-expiring dev root token
+		for _, b := range baos {
+			if err := b.renew(ctx); err != nil {
+				slog.Warn("openbao token renew", "addr", b.addr, "err", err) // expected for the non-expiring dev root token
+			}
 		}
 		time.Sleep(time.Hour)
 	}

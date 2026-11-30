@@ -101,14 +101,18 @@ impl DeviceCredential {
         })
     }
 
-    /// CRY-08: both signatures must hold before this device is accepted as a member.
-    pub fn verify(&self, signature_key: &[u8], as_pub: &[u8; 32]) -> bool {
+    /// CRY-08: both signatures must hold before this device is accepted as a member. `as_pub`:
+    /// every Authentication Service key trusted (one replaced keeps vouching for old members).
+    pub fn verify(&self, signature_key: &[u8], as_pub: &[[u8; 32]]) -> bool {
         let bound = IdentityKey::verify(
             &self.identity_pub,
             &device_binding(&self.account_id, &self.device_id, signature_key),
             &self.identity_sig,
         );
-        bound && verify_as_binding(as_pub, &self.account_id, &self.identity_pub, &self.as_sig)
+        bound
+            && as_pub
+                .iter()
+                .any(|k| verify_as_binding(k, &self.account_id, &self.identity_pub, &self.as_sig))
     }
 }
 
@@ -123,7 +127,7 @@ pub struct Member {
 fn member(
     credential: &Credential,
     signature_key: &[u8],
-    as_pub: &[u8; 32],
+    as_pub: &[[u8; 32]],
 ) -> Result<Member, Error> {
     let c = DeviceCredential::decode(credential.serialized_content())
         .ok_or(Error("credential_invalid".into()))?;
@@ -207,7 +211,7 @@ pub struct Mls<P: OpenMlsProvider> {
     pub provider: P,
     signer: SignatureKeyPair,
     credential: CredentialWithKey,
-    as_pub: [u8; 32],
+    as_pub: Vec<[u8; 32]>,
 }
 
 impl<P: OpenMlsProvider> Mls<P> {
@@ -223,7 +227,7 @@ impl<P: OpenMlsProvider> Mls<P> {
         provider: P,
         signer_pub: &[u8],
         credential: &DeviceCredential,
-        as_pub: [u8; 32],
+        as_pub: Vec<[u8; 32]>,
     ) -> Result<Self, Error> {
         let signer = SignatureKeyPair::read(
             provider.storage(),
@@ -1022,7 +1026,7 @@ fn state_of(e: &Extensions<GroupContext>) -> Option<GroupState> {
 fn new_accounts(
     g: &MlsGroup,
     joining: &[Member],
-    as_pub: &[u8; 32],
+    as_pub: &[[u8; 32]],
 ) -> Result<Vec<Account>, Error> {
     let mut present = Vec::new();
     for m in g.members() {
@@ -1043,19 +1047,28 @@ mod tests {
     use openmls_rust_crypto::OpenMlsRustCrypto;
 
     fn device(as_key: &IdentityKey, n: u8, forge_as: bool) -> Mls<OpenMlsRustCrypto> {
-        let provider = OpenMlsRustCrypto::default();
-        let signer = Mls::new_signer(&provider).unwrap();
-        let id = IdentityKey::generate();
-        let (account, dev) = ([n; 16], [n + 100; 16]);
-        let as_signer = if forge_as {
+        let signed_by = if forge_as {
             IdentityKey::generate()
         } else {
             IdentityKey::from_bytes(&as_key.to_bytes())
         };
+        device_trusting(&signed_by, n, vec![as_key.public()])
+    }
+
+    /// A device whose credential `as_signer` signed, trusting the AS keys `trusted`.
+    fn device_trusting(
+        as_signer: &IdentityKey,
+        n: u8,
+        trusted: Vec<[u8; 32]>,
+    ) -> Mls<OpenMlsRustCrypto> {
+        let provider = OpenMlsRustCrypto::default();
+        let signer = Mls::new_signer(&provider).unwrap();
+        let id = IdentityKey::generate();
+        let (account, dev) = ([n; 16], [n + 100; 16]);
         let as_sig = as_signer.sign(&[b"siegel-as-v1".as_slice(), &account, &id.public()].concat());
         let cred = DeviceCredential::issue(&id, account, dev, signer.public(), as_sig);
         assert_eq!(DeviceCredential::decode(&cred.encode()), Some(cred.clone()));
-        Mls::load(provider, signer.public(), &cred, as_key.public()).unwrap()
+        Mls::load(provider, signer.public(), &cred, trusted).unwrap()
     }
 
     #[test]
@@ -1175,6 +1188,35 @@ mod tests {
         let kp = mallory.key_packages(1, false).unwrap();
         assert_eq!(
             alice.create_group(&kp, None).unwrap_err(),
+            Error("credential_invalid".into())
+        );
+    }
+
+    #[test]
+    fn a_replaced_as_key_still_vouches_for_old_members() {
+        let (old, new) = (IdentityKey::generate(), IdentityKey::generate());
+        let both = vec![old.public(), new.public()];
+        let alice = device_trusting(&new, 1, both.clone()); // registered after the switch
+        let bob = device_trusting(&old, 2, both); // from before it, credential under the old key
+        let out = alice
+            .create_group(&bob.key_packages(1, false).unwrap(), None)
+            .unwrap();
+        alice.confirm(&out.group_id).unwrap();
+        assert!(matches!(
+            bob.receive(&out.welcome).unwrap(),
+            Received::Joined { .. }
+        ));
+        // An app that trusts only the new key turns the old credential away.
+        let carol = device_trusting(&new, 3, vec![new.public()]);
+        assert_eq!(
+            carol
+                .create_group(
+                    &device_trusting(&old, 4, vec![old.public()])
+                        .key_packages(1, false)
+                        .unwrap(),
+                    None
+                )
+                .unwrap_err(),
             Error("credential_invalid".into())
         );
     }

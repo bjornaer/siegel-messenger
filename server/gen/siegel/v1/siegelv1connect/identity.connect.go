@@ -80,6 +80,9 @@ const (
 	// AccountServiceRemoveDeviceProcedure is the fully-qualified name of the AccountService's
 	// RemoveDevice RPC.
 	AccountServiceRemoveDeviceProcedure = "/siegel.v1.AccountService/RemoveDevice"
+	// AccountServiceConfirmNumberProcedure is the fully-qualified name of the AccountService's
+	// ConfirmNumber RPC.
+	AccountServiceConfirmNumberProcedure = "/siegel.v1.AccountService/ConfirmNumber"
 	// LinkServiceBeginProcedure is the fully-qualified name of the LinkService's Begin RPC.
 	LinkServiceBeginProcedure = "/siegel.v1.LinkService/Begin"
 	// LinkServiceCompleteProcedure is the fully-qualified name of the LinkService's Complete RPC.
@@ -360,6 +363,10 @@ type AccountServiceClient interface {
 	AddDevice(context.Context, *connect.Request[v1.AddDeviceRequest]) (*connect.Response[v1.AddDeviceResponse], error)
 	// M8: unlinks a linked device; its streams are told it was deregistered. Primary only.
 	RemoveDevice(context.Context, *connect.Request[v1.RemoveDeviceRequest]) (*connect.Response[v1.RemoveDeviceResponse], error)
+	// The app's own number, sent once after an update: if it hashes to the account's under the
+	// replaced phone pepper, the account moves to the current one (docs/deploy.md, replacing
+	// OpenBao). PermissionDenied "phone_mismatch" otherwise. Auth: device.
+	ConfirmNumber(context.Context, *connect.Request[v1.ConfirmNumberRequest]) (*connect.Response[v1.ConfirmNumberResponse], error)
 }
 
 // NewAccountServiceClient constructs a client for the siegel.v1.AccountService service. By default,
@@ -427,6 +434,12 @@ func NewAccountServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(accountServiceMethods.ByName("RemoveDevice")),
 			connect.WithClientOptions(opts...),
 		),
+		confirmNumber: connect.NewClient[v1.ConfirmNumberRequest, v1.ConfirmNumberResponse](
+			httpClient,
+			baseURL+AccountServiceConfirmNumberProcedure,
+			connect.WithSchema(accountServiceMethods.ByName("ConfirmNumber")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -441,6 +454,7 @@ type accountServiceClient struct {
 	listDevices         *connect.Client[v1.ListDevicesRequest, v1.ListDevicesResponse]
 	addDevice           *connect.Client[v1.AddDeviceRequest, v1.AddDeviceResponse]
 	removeDevice        *connect.Client[v1.RemoveDeviceRequest, v1.RemoveDeviceResponse]
+	confirmNumber       *connect.Client[v1.ConfirmNumberRequest, v1.ConfirmNumberResponse]
 }
 
 // SetRegistrationLock calls siegel.v1.AccountService.SetRegistrationLock.
@@ -488,6 +502,11 @@ func (c *accountServiceClient) RemoveDevice(ctx context.Context, req *connect.Re
 	return c.removeDevice.CallUnary(ctx, req)
 }
 
+// ConfirmNumber calls siegel.v1.AccountService.ConfirmNumber.
+func (c *accountServiceClient) ConfirmNumber(ctx context.Context, req *connect.Request[v1.ConfirmNumberRequest]) (*connect.Response[v1.ConfirmNumberResponse], error) {
+	return c.confirmNumber.CallUnary(ctx, req)
+}
+
 // AccountServiceHandler is an implementation of the siegel.v1.AccountService service.
 type AccountServiceHandler interface {
 	// Set (4-digit PIN) or, with an empty pin, remove the Registration Lock (ID-10). Auth: device.
@@ -512,6 +531,10 @@ type AccountServiceHandler interface {
 	AddDevice(context.Context, *connect.Request[v1.AddDeviceRequest]) (*connect.Response[v1.AddDeviceResponse], error)
 	// M8: unlinks a linked device; its streams are told it was deregistered. Primary only.
 	RemoveDevice(context.Context, *connect.Request[v1.RemoveDeviceRequest]) (*connect.Response[v1.RemoveDeviceResponse], error)
+	// The app's own number, sent once after an update: if it hashes to the account's under the
+	// replaced phone pepper, the account moves to the current one (docs/deploy.md, replacing
+	// OpenBao). PermissionDenied "phone_mismatch" otherwise. Auth: device.
+	ConfirmNumber(context.Context, *connect.Request[v1.ConfirmNumberRequest]) (*connect.Response[v1.ConfirmNumberResponse], error)
 }
 
 // NewAccountServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -575,6 +598,12 @@ func NewAccountServiceHandler(svc AccountServiceHandler, opts ...connect.Handler
 		connect.WithSchema(accountServiceMethods.ByName("RemoveDevice")),
 		connect.WithHandlerOptions(opts...),
 	)
+	accountServiceConfirmNumberHandler := connect.NewUnaryHandler(
+		AccountServiceConfirmNumberProcedure,
+		svc.ConfirmNumber,
+		connect.WithSchema(accountServiceMethods.ByName("ConfirmNumber")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/siegel.v1.AccountService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AccountServiceSetRegistrationLockProcedure:
@@ -595,6 +624,8 @@ func NewAccountServiceHandler(svc AccountServiceHandler, opts ...connect.Handler
 			accountServiceAddDeviceHandler.ServeHTTP(w, r)
 		case AccountServiceRemoveDeviceProcedure:
 			accountServiceRemoveDeviceHandler.ServeHTTP(w, r)
+		case AccountServiceConfirmNumberProcedure:
+			accountServiceConfirmNumberHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -638,6 +669,10 @@ func (UnimplementedAccountServiceHandler) AddDevice(context.Context, *connect.Re
 
 func (UnimplementedAccountServiceHandler) RemoveDevice(context.Context, *connect.Request[v1.RemoveDeviceRequest]) (*connect.Response[v1.RemoveDeviceResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("siegel.v1.AccountService.RemoveDevice is not implemented"))
+}
+
+func (UnimplementedAccountServiceHandler) ConfirmNumber(context.Context, *connect.Request[v1.ConfirmNumberRequest]) (*connect.Response[v1.ConfirmNumberResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("siegel.v1.AccountService.ConfirmNumber is not implemented"))
 }
 
 // LinkServiceClient is a client for the siegel.v1.LinkService service.

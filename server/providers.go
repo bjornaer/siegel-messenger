@@ -135,9 +135,9 @@ func (s *server) watchSeal(ctx context.Context, b bao, every time.Duration) {
 		if now := b.sealed(ctx); now != was {
 			was = now
 			if now {
-				s.alert(ctx, "Siegel: OpenBao is sealed or unreachable. Registration and contact discovery fail until you unseal it (docs/deploy.md, section 3).")
+				s.alert(ctx, "Siegel: OpenBao ("+b.addr+") is sealed or unreachable. Registration and contact discovery fail until you unseal it (docs/deploy.md, section 3).")
 			} else {
-				s.alert(ctx, "Siegel: OpenBao is unsealed again.")
+				s.alert(ctx, "Siegel: OpenBao ("+b.addr+") is unsealed again.")
 			}
 		}
 		select {

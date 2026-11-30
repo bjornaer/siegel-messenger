@@ -117,7 +117,17 @@ service AccountService {
   rpc AddDevice(AddDeviceRequest) returns (AddDeviceResponse);
   // M8: unlinks a linked device; its streams are told it was deregistered. Primary only.
   rpc RemoveDevice(RemoveDeviceRequest) returns (RemoveDeviceResponse);
+  // The app's own number, sent once after an update: if it hashes to the account's under the
+  // replaced phone pepper, the account moves to the current one (docs/deploy.md, replacing
+  // OpenBao). PermissionDenied "phone_mismatch" otherwise. Auth: device.
+  rpc ConfirmNumber(ConfirmNumberRequest) returns (ConfirmNumberResponse);
 }
+
+message ConfirmNumberRequest {
+  string phone_e164 = 1;
+}
+
+message ConfirmNumberResponse {}
 
 message ListDevicesRequest {}
 

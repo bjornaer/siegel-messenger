@@ -568,6 +568,86 @@ func (x *UsernameServiceLookupResponse) GetAsSignature() []byte {
 	return nil
 }
 
+type ConfirmNumberRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PhoneE164     string                 `protobuf:"bytes,1,opt,name=phone_e164,json=phoneE164,proto3" json:"phone_e164,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmNumberRequest) Reset() {
+	*x = ConfirmNumberRequest{}
+	mi := &file_siegel_v1_identity_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmNumberRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmNumberRequest) ProtoMessage() {}
+
+func (x *ConfirmNumberRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_siegel_v1_identity_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmNumberRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmNumberRequest) Descriptor() ([]byte, []int) {
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ConfirmNumberRequest) GetPhoneE164() string {
+	if x != nil {
+		return x.PhoneE164
+	}
+	return ""
+}
+
+type ConfirmNumberResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmNumberResponse) Reset() {
+	*x = ConfirmNumberResponse{}
+	mi := &file_siegel_v1_identity_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmNumberResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmNumberResponse) ProtoMessage() {}
+
+func (x *ConfirmNumberResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_siegel_v1_identity_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmNumberResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmNumberResponse) Descriptor() ([]byte, []int) {
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{9}
+}
+
 type ListDevicesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -576,7 +656,7 @@ type ListDevicesRequest struct {
 
 func (x *ListDevicesRequest) Reset() {
 	*x = ListDevicesRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[8]
+	mi := &file_siegel_v1_identity_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -588,7 +668,7 @@ func (x *ListDevicesRequest) String() string {
 func (*ListDevicesRequest) ProtoMessage() {}
 
 func (x *ListDevicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[8]
+	mi := &file_siegel_v1_identity_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -601,7 +681,7 @@ func (x *ListDevicesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDevicesRequest.ProtoReflect.Descriptor instead.
 func (*ListDevicesRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{8}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{10}
 }
 
 type ListDevicesResponse struct {
@@ -613,7 +693,7 @@ type ListDevicesResponse struct {
 
 func (x *ListDevicesResponse) Reset() {
 	*x = ListDevicesResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[9]
+	mi := &file_siegel_v1_identity_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -625,7 +705,7 @@ func (x *ListDevicesResponse) String() string {
 func (*ListDevicesResponse) ProtoMessage() {}
 
 func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[9]
+	mi := &file_siegel_v1_identity_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -638,7 +718,7 @@ func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDevicesResponse.ProtoReflect.Descriptor instead.
 func (*ListDevicesResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{9}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListDevicesResponse) GetDevices() []*ExportedDevice {
@@ -658,7 +738,7 @@ type AddDeviceRequest struct {
 
 func (x *AddDeviceRequest) Reset() {
 	*x = AddDeviceRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[10]
+	mi := &file_siegel_v1_identity_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -670,7 +750,7 @@ func (x *AddDeviceRequest) String() string {
 func (*AddDeviceRequest) ProtoMessage() {}
 
 func (x *AddDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[10]
+	mi := &file_siegel_v1_identity_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -683,7 +763,7 @@ func (x *AddDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDeviceRequest.ProtoReflect.Descriptor instead.
 func (*AddDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{10}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AddDeviceRequest) GetName() string {
@@ -710,7 +790,7 @@ type AddDeviceResponse struct {
 
 func (x *AddDeviceResponse) Reset() {
 	*x = AddDeviceResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[11]
+	mi := &file_siegel_v1_identity_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -722,7 +802,7 @@ func (x *AddDeviceResponse) String() string {
 func (*AddDeviceResponse) ProtoMessage() {}
 
 func (x *AddDeviceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[11]
+	mi := &file_siegel_v1_identity_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -735,7 +815,7 @@ func (x *AddDeviceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDeviceResponse.ProtoReflect.Descriptor instead.
 func (*AddDeviceResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{11}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AddDeviceResponse) GetDeviceId() []byte {
@@ -761,7 +841,7 @@ type RemoveDeviceRequest struct {
 
 func (x *RemoveDeviceRequest) Reset() {
 	*x = RemoveDeviceRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[12]
+	mi := &file_siegel_v1_identity_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -773,7 +853,7 @@ func (x *RemoveDeviceRequest) String() string {
 func (*RemoveDeviceRequest) ProtoMessage() {}
 
 func (x *RemoveDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[12]
+	mi := &file_siegel_v1_identity_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -786,7 +866,7 @@ func (x *RemoveDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDeviceRequest.ProtoReflect.Descriptor instead.
 func (*RemoveDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{12}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RemoveDeviceRequest) GetDeviceId() []byte {
@@ -804,7 +884,7 @@ type RemoveDeviceResponse struct {
 
 func (x *RemoveDeviceResponse) Reset() {
 	*x = RemoveDeviceResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[13]
+	mi := &file_siegel_v1_identity_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -816,7 +896,7 @@ func (x *RemoveDeviceResponse) String() string {
 func (*RemoveDeviceResponse) ProtoMessage() {}
 
 func (x *RemoveDeviceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[13]
+	mi := &file_siegel_v1_identity_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -829,7 +909,7 @@ func (x *RemoveDeviceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDeviceResponse.ProtoReflect.Descriptor instead.
 func (*RemoveDeviceResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{13}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{15}
 }
 
 type LinkServiceBeginRequest struct {
@@ -841,7 +921,7 @@ type LinkServiceBeginRequest struct {
 
 func (x *LinkServiceBeginRequest) Reset() {
 	*x = LinkServiceBeginRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[14]
+	mi := &file_siegel_v1_identity_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -853,7 +933,7 @@ func (x *LinkServiceBeginRequest) String() string {
 func (*LinkServiceBeginRequest) ProtoMessage() {}
 
 func (x *LinkServiceBeginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[14]
+	mi := &file_siegel_v1_identity_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -866,7 +946,7 @@ func (x *LinkServiceBeginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkServiceBeginRequest.ProtoReflect.Descriptor instead.
 func (*LinkServiceBeginRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{14}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *LinkServiceBeginRequest) GetAgeRecipient() string {
@@ -885,7 +965,7 @@ type LinkServiceBeginResponse struct {
 
 func (x *LinkServiceBeginResponse) Reset() {
 	*x = LinkServiceBeginResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[15]
+	mi := &file_siegel_v1_identity_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -897,7 +977,7 @@ func (x *LinkServiceBeginResponse) String() string {
 func (*LinkServiceBeginResponse) ProtoMessage() {}
 
 func (x *LinkServiceBeginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[15]
+	mi := &file_siegel_v1_identity_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -910,7 +990,7 @@ func (x *LinkServiceBeginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkServiceBeginResponse.ProtoReflect.Descriptor instead.
 func (*LinkServiceBeginResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{15}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *LinkServiceBeginResponse) GetLinkId() []byte {
@@ -930,7 +1010,7 @@ type LinkServiceCompleteRequest struct {
 
 func (x *LinkServiceCompleteRequest) Reset() {
 	*x = LinkServiceCompleteRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[16]
+	mi := &file_siegel_v1_identity_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -942,7 +1022,7 @@ func (x *LinkServiceCompleteRequest) String() string {
 func (*LinkServiceCompleteRequest) ProtoMessage() {}
 
 func (x *LinkServiceCompleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[16]
+	mi := &file_siegel_v1_identity_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -955,7 +1035,7 @@ func (x *LinkServiceCompleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkServiceCompleteRequest.ProtoReflect.Descriptor instead.
 func (*LinkServiceCompleteRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{16}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *LinkServiceCompleteRequest) GetLinkId() []byte {
@@ -980,7 +1060,7 @@ type LinkServiceCompleteResponse struct {
 
 func (x *LinkServiceCompleteResponse) Reset() {
 	*x = LinkServiceCompleteResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[17]
+	mi := &file_siegel_v1_identity_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -992,7 +1072,7 @@ func (x *LinkServiceCompleteResponse) String() string {
 func (*LinkServiceCompleteResponse) ProtoMessage() {}
 
 func (x *LinkServiceCompleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[17]
+	mi := &file_siegel_v1_identity_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1005,7 +1085,7 @@ func (x *LinkServiceCompleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkServiceCompleteResponse.ProtoReflect.Descriptor instead.
 func (*LinkServiceCompleteResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{17}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{19}
 }
 
 type LinkServiceCollectRequest struct {
@@ -1017,7 +1097,7 @@ type LinkServiceCollectRequest struct {
 
 func (x *LinkServiceCollectRequest) Reset() {
 	*x = LinkServiceCollectRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[18]
+	mi := &file_siegel_v1_identity_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1029,7 +1109,7 @@ func (x *LinkServiceCollectRequest) String() string {
 func (*LinkServiceCollectRequest) ProtoMessage() {}
 
 func (x *LinkServiceCollectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[18]
+	mi := &file_siegel_v1_identity_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1042,7 +1122,7 @@ func (x *LinkServiceCollectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkServiceCollectRequest.ProtoReflect.Descriptor instead.
 func (*LinkServiceCollectRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{18}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *LinkServiceCollectRequest) GetLinkId() []byte {
@@ -1061,7 +1141,7 @@ type LinkServiceCollectResponse struct {
 
 func (x *LinkServiceCollectResponse) Reset() {
 	*x = LinkServiceCollectResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[19]
+	mi := &file_siegel_v1_identity_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1073,7 +1153,7 @@ func (x *LinkServiceCollectResponse) String() string {
 func (*LinkServiceCollectResponse) ProtoMessage() {}
 
 func (x *LinkServiceCollectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[19]
+	mi := &file_siegel_v1_identity_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1086,7 +1166,7 @@ func (x *LinkServiceCollectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkServiceCollectResponse.ProtoReflect.Descriptor instead.
 func (*LinkServiceCollectResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{19}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *LinkServiceCollectResponse) GetSealed() []byte {
@@ -1116,7 +1196,7 @@ type LinkBundle struct {
 
 func (x *LinkBundle) Reset() {
 	*x = LinkBundle{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[20]
+	mi := &file_siegel_v1_identity_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1128,7 +1208,7 @@ func (x *LinkBundle) String() string {
 func (*LinkBundle) ProtoMessage() {}
 
 func (x *LinkBundle) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[20]
+	mi := &file_siegel_v1_identity_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1141,7 +1221,7 @@ func (x *LinkBundle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkBundle.ProtoReflect.Descriptor instead.
 func (*LinkBundle) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{20}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *LinkBundle) GetAccountId() []byte {
@@ -1236,7 +1316,7 @@ type LinkedContact struct {
 
 func (x *LinkedContact) Reset() {
 	*x = LinkedContact{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[21]
+	mi := &file_siegel_v1_identity_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1248,7 +1328,7 @@ func (x *LinkedContact) String() string {
 func (*LinkedContact) ProtoMessage() {}
 
 func (x *LinkedContact) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[21]
+	mi := &file_siegel_v1_identity_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1261,7 +1341,7 @@ func (x *LinkedContact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkedContact.ProtoReflect.Descriptor instead.
 func (*LinkedContact) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{21}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *LinkedContact) GetAccountId() []byte {
@@ -1325,7 +1405,7 @@ type SetMinorRequest struct {
 
 func (x *SetMinorRequest) Reset() {
 	*x = SetMinorRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[22]
+	mi := &file_siegel_v1_identity_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1337,7 +1417,7 @@ func (x *SetMinorRequest) String() string {
 func (*SetMinorRequest) ProtoMessage() {}
 
 func (x *SetMinorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[22]
+	mi := &file_siegel_v1_identity_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1350,7 +1430,7 @@ func (x *SetMinorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMinorRequest.ProtoReflect.Descriptor instead.
 func (*SetMinorRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{22}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SetMinorRequest) GetMinor() bool {
@@ -1375,7 +1455,7 @@ type SetMinorResponse struct {
 
 func (x *SetMinorResponse) Reset() {
 	*x = SetMinorResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[23]
+	mi := &file_siegel_v1_identity_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1387,7 +1467,7 @@ func (x *SetMinorResponse) String() string {
 func (*SetMinorResponse) ProtoMessage() {}
 
 func (x *SetMinorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[23]
+	mi := &file_siegel_v1_identity_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1400,7 +1480,7 @@ func (x *SetMinorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMinorResponse.ProtoReflect.Descriptor instead.
 func (*SetMinorResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{23}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{25}
 }
 
 type AccountServiceExportRequest struct {
@@ -1411,7 +1491,7 @@ type AccountServiceExportRequest struct {
 
 func (x *AccountServiceExportRequest) Reset() {
 	*x = AccountServiceExportRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[24]
+	mi := &file_siegel_v1_identity_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1423,7 +1503,7 @@ func (x *AccountServiceExportRequest) String() string {
 func (*AccountServiceExportRequest) ProtoMessage() {}
 
 func (x *AccountServiceExportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[24]
+	mi := &file_siegel_v1_identity_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1436,7 +1516,7 @@ func (x *AccountServiceExportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountServiceExportRequest.ProtoReflect.Descriptor instead.
 func (*AccountServiceExportRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{24}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{26}
 }
 
 // Days are YYYY-MM-DD (UTC), empty when unset. Message contents are never readable here.
@@ -1463,7 +1543,7 @@ type AccountServiceExportResponse struct {
 
 func (x *AccountServiceExportResponse) Reset() {
 	*x = AccountServiceExportResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[25]
+	mi := &file_siegel_v1_identity_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1475,7 +1555,7 @@ func (x *AccountServiceExportResponse) String() string {
 func (*AccountServiceExportResponse) ProtoMessage() {}
 
 func (x *AccountServiceExportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[25]
+	mi := &file_siegel_v1_identity_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,7 +1568,7 @@ func (x *AccountServiceExportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountServiceExportResponse.ProtoReflect.Descriptor instead.
 func (*AccountServiceExportResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{25}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AccountServiceExportResponse) GetAccountId() []byte {
@@ -1613,7 +1693,7 @@ type ExportedDevice struct {
 
 func (x *ExportedDevice) Reset() {
 	*x = ExportedDevice{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[26]
+	mi := &file_siegel_v1_identity_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1625,7 +1705,7 @@ func (x *ExportedDevice) String() string {
 func (*ExportedDevice) ProtoMessage() {}
 
 func (x *ExportedDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[26]
+	mi := &file_siegel_v1_identity_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1638,7 +1718,7 @@ func (x *ExportedDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportedDevice.ProtoReflect.Descriptor instead.
 func (*ExportedDevice) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{26}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ExportedDevice) GetDeviceId() []byte {
@@ -1715,7 +1795,7 @@ type ChangeNumberRequest struct {
 
 func (x *ChangeNumberRequest) Reset() {
 	*x = ChangeNumberRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[27]
+	mi := &file_siegel_v1_identity_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1727,7 +1807,7 @@ func (x *ChangeNumberRequest) String() string {
 func (*ChangeNumberRequest) ProtoMessage() {}
 
 func (x *ChangeNumberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[27]
+	mi := &file_siegel_v1_identity_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1740,7 +1820,7 @@ func (x *ChangeNumberRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeNumberRequest.ProtoReflect.Descriptor instead.
 func (*ChangeNumberRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{27}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ChangeNumberRequest) GetPhoneE164() string {
@@ -1772,7 +1852,7 @@ type ChangeNumberResponse struct {
 
 func (x *ChangeNumberResponse) Reset() {
 	*x = ChangeNumberResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[28]
+	mi := &file_siegel_v1_identity_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1784,7 +1864,7 @@ func (x *ChangeNumberResponse) String() string {
 func (*ChangeNumberResponse) ProtoMessage() {}
 
 func (x *ChangeNumberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[28]
+	mi := &file_siegel_v1_identity_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1797,7 +1877,7 @@ func (x *ChangeNumberResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeNumberResponse.ProtoReflect.Descriptor instead.
 func (*ChangeNumberResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{28}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{30}
 }
 
 type SetPushTokenRequest struct {
@@ -1809,7 +1889,7 @@ type SetPushTokenRequest struct {
 
 func (x *SetPushTokenRequest) Reset() {
 	*x = SetPushTokenRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[29]
+	mi := &file_siegel_v1_identity_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1821,7 +1901,7 @@ func (x *SetPushTokenRequest) String() string {
 func (*SetPushTokenRequest) ProtoMessage() {}
 
 func (x *SetPushTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[29]
+	mi := &file_siegel_v1_identity_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1834,7 +1914,7 @@ func (x *SetPushTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPushTokenRequest.ProtoReflect.Descriptor instead.
 func (*SetPushTokenRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{29}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SetPushTokenRequest) GetPushToken() string {
@@ -1852,7 +1932,7 @@ type SetPushTokenResponse struct {
 
 func (x *SetPushTokenResponse) Reset() {
 	*x = SetPushTokenResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[30]
+	mi := &file_siegel_v1_identity_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1864,7 +1944,7 @@ func (x *SetPushTokenResponse) String() string {
 func (*SetPushTokenResponse) ProtoMessage() {}
 
 func (x *SetPushTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[30]
+	mi := &file_siegel_v1_identity_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1877,7 +1957,7 @@ func (x *SetPushTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPushTokenResponse.ProtoReflect.Descriptor instead.
 func (*SetPushTokenResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{30}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{32}
 }
 
 type SetRegistrationLockRequest struct {
@@ -1889,7 +1969,7 @@ type SetRegistrationLockRequest struct {
 
 func (x *SetRegistrationLockRequest) Reset() {
 	*x = SetRegistrationLockRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[31]
+	mi := &file_siegel_v1_identity_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1901,7 +1981,7 @@ func (x *SetRegistrationLockRequest) String() string {
 func (*SetRegistrationLockRequest) ProtoMessage() {}
 
 func (x *SetRegistrationLockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[31]
+	mi := &file_siegel_v1_identity_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1914,7 +1994,7 @@ func (x *SetRegistrationLockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRegistrationLockRequest.ProtoReflect.Descriptor instead.
 func (*SetRegistrationLockRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{31}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SetRegistrationLockRequest) GetPin() string {
@@ -1932,7 +2012,7 @@ type SetRegistrationLockResponse struct {
 
 func (x *SetRegistrationLockResponse) Reset() {
 	*x = SetRegistrationLockResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[32]
+	mi := &file_siegel_v1_identity_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1944,7 +2024,7 @@ func (x *SetRegistrationLockResponse) String() string {
 func (*SetRegistrationLockResponse) ProtoMessage() {}
 
 func (x *SetRegistrationLockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[32]
+	mi := &file_siegel_v1_identity_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1957,7 +2037,7 @@ func (x *SetRegistrationLockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRegistrationLockResponse.ProtoReflect.Descriptor instead.
 func (*SetRegistrationLockResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{32}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{34}
 }
 
 type AccountServiceDeleteRequest struct {
@@ -1968,7 +2048,7 @@ type AccountServiceDeleteRequest struct {
 
 func (x *AccountServiceDeleteRequest) Reset() {
 	*x = AccountServiceDeleteRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[33]
+	mi := &file_siegel_v1_identity_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1980,7 +2060,7 @@ func (x *AccountServiceDeleteRequest) String() string {
 func (*AccountServiceDeleteRequest) ProtoMessage() {}
 
 func (x *AccountServiceDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[33]
+	mi := &file_siegel_v1_identity_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1993,7 +2073,7 @@ func (x *AccountServiceDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountServiceDeleteRequest.ProtoReflect.Descriptor instead.
 func (*AccountServiceDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{33}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{35}
 }
 
 type AccountServiceDeleteResponse struct {
@@ -2004,7 +2084,7 @@ type AccountServiceDeleteResponse struct {
 
 func (x *AccountServiceDeleteResponse) Reset() {
 	*x = AccountServiceDeleteResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[34]
+	mi := &file_siegel_v1_identity_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2016,7 +2096,7 @@ func (x *AccountServiceDeleteResponse) String() string {
 func (*AccountServiceDeleteResponse) ProtoMessage() {}
 
 func (x *AccountServiceDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[34]
+	mi := &file_siegel_v1_identity_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2029,7 +2109,7 @@ func (x *AccountServiceDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountServiceDeleteResponse.ProtoReflect.Descriptor instead.
 func (*AccountServiceDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{34}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{36}
 }
 
 type ProfileServiceSetRequest struct {
@@ -2045,7 +2125,7 @@ type ProfileServiceSetRequest struct {
 
 func (x *ProfileServiceSetRequest) Reset() {
 	*x = ProfileServiceSetRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[35]
+	mi := &file_siegel_v1_identity_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2057,7 +2137,7 @@ func (x *ProfileServiceSetRequest) String() string {
 func (*ProfileServiceSetRequest) ProtoMessage() {}
 
 func (x *ProfileServiceSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[35]
+	mi := &file_siegel_v1_identity_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2070,7 +2150,7 @@ func (x *ProfileServiceSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileServiceSetRequest.ProtoReflect.Descriptor instead.
 func (*ProfileServiceSetRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{35}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ProfileServiceSetRequest) GetEncryptedProfile() []byte {
@@ -2102,7 +2182,7 @@ type ProfileServiceSetResponse struct {
 
 func (x *ProfileServiceSetResponse) Reset() {
 	*x = ProfileServiceSetResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[36]
+	mi := &file_siegel_v1_identity_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2114,7 +2194,7 @@ func (x *ProfileServiceSetResponse) String() string {
 func (*ProfileServiceSetResponse) ProtoMessage() {}
 
 func (x *ProfileServiceSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[36]
+	mi := &file_siegel_v1_identity_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2127,7 +2207,7 @@ func (x *ProfileServiceSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileServiceSetResponse.ProtoReflect.Descriptor instead.
 func (*ProfileServiceSetResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{36}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{38}
 }
 
 type ProfileServiceGetRequest struct {
@@ -2139,7 +2219,7 @@ type ProfileServiceGetRequest struct {
 
 func (x *ProfileServiceGetRequest) Reset() {
 	*x = ProfileServiceGetRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[37]
+	mi := &file_siegel_v1_identity_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2151,7 +2231,7 @@ func (x *ProfileServiceGetRequest) String() string {
 func (*ProfileServiceGetRequest) ProtoMessage() {}
 
 func (x *ProfileServiceGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[37]
+	mi := &file_siegel_v1_identity_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2164,7 +2244,7 @@ func (x *ProfileServiceGetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileServiceGetRequest.ProtoReflect.Descriptor instead.
 func (*ProfileServiceGetRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{37}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ProfileServiceGetRequest) GetAccountId() []byte {
@@ -2183,7 +2263,7 @@ type ProfileServiceGetResponse struct {
 
 func (x *ProfileServiceGetResponse) Reset() {
 	*x = ProfileServiceGetResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[38]
+	mi := &file_siegel_v1_identity_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2195,7 +2275,7 @@ func (x *ProfileServiceGetResponse) String() string {
 func (*ProfileServiceGetResponse) ProtoMessage() {}
 
 func (x *ProfileServiceGetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[38]
+	mi := &file_siegel_v1_identity_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2208,7 +2288,7 @@ func (x *ProfileServiceGetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileServiceGetResponse.ProtoReflect.Descriptor instead.
 func (*ProfileServiceGetResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{38}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ProfileServiceGetResponse) GetEncryptedProfile() []byte {
@@ -2227,7 +2307,7 @@ type AppVersionRequest struct {
 
 func (x *AppVersionRequest) Reset() {
 	*x = AppVersionRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[39]
+	mi := &file_siegel_v1_identity_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2239,7 +2319,7 @@ func (x *AppVersionRequest) String() string {
 func (*AppVersionRequest) ProtoMessage() {}
 
 func (x *AppVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[39]
+	mi := &file_siegel_v1_identity_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2252,7 +2332,7 @@ func (x *AppVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppVersionRequest.ProtoReflect.Descriptor instead.
 func (*AppVersionRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{39}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *AppVersionRequest) GetPlatform() Platform {
@@ -2272,7 +2352,7 @@ type AppVersionResponse struct {
 
 func (x *AppVersionResponse) Reset() {
 	*x = AppVersionResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[40]
+	mi := &file_siegel_v1_identity_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2284,7 +2364,7 @@ func (x *AppVersionResponse) String() string {
 func (*AppVersionResponse) ProtoMessage() {}
 
 func (x *AppVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[40]
+	mi := &file_siegel_v1_identity_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2297,7 +2377,7 @@ func (x *AppVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppVersionResponse.ProtoReflect.Descriptor instead.
 func (*AppVersionResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{40}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *AppVersionResponse) GetLatest() uint32 {
@@ -2323,7 +2403,7 @@ type DiscoveryServiceSetDiscoverableRequest struct {
 
 func (x *DiscoveryServiceSetDiscoverableRequest) Reset() {
 	*x = DiscoveryServiceSetDiscoverableRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[41]
+	mi := &file_siegel_v1_identity_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2335,7 +2415,7 @@ func (x *DiscoveryServiceSetDiscoverableRequest) String() string {
 func (*DiscoveryServiceSetDiscoverableRequest) ProtoMessage() {}
 
 func (x *DiscoveryServiceSetDiscoverableRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[41]
+	mi := &file_siegel_v1_identity_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2348,7 +2428,7 @@ func (x *DiscoveryServiceSetDiscoverableRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use DiscoveryServiceSetDiscoverableRequest.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceSetDiscoverableRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{41}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *DiscoveryServiceSetDiscoverableRequest) GetPhoneE164() string {
@@ -2366,7 +2446,7 @@ type DiscoveryServiceSetDiscoverableResponse struct {
 
 func (x *DiscoveryServiceSetDiscoverableResponse) Reset() {
 	*x = DiscoveryServiceSetDiscoverableResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[42]
+	mi := &file_siegel_v1_identity_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2378,7 +2458,7 @@ func (x *DiscoveryServiceSetDiscoverableResponse) String() string {
 func (*DiscoveryServiceSetDiscoverableResponse) ProtoMessage() {}
 
 func (x *DiscoveryServiceSetDiscoverableResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[42]
+	mi := &file_siegel_v1_identity_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2391,7 +2471,7 @@ func (x *DiscoveryServiceSetDiscoverableResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use DiscoveryServiceSetDiscoverableResponse.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceSetDiscoverableResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{42}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{44}
 }
 
 type DiscoveryServiceGetDiscoverableRequest struct {
@@ -2402,7 +2482,7 @@ type DiscoveryServiceGetDiscoverableRequest struct {
 
 func (x *DiscoveryServiceGetDiscoverableRequest) Reset() {
 	*x = DiscoveryServiceGetDiscoverableRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[43]
+	mi := &file_siegel_v1_identity_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2414,7 +2494,7 @@ func (x *DiscoveryServiceGetDiscoverableRequest) String() string {
 func (*DiscoveryServiceGetDiscoverableRequest) ProtoMessage() {}
 
 func (x *DiscoveryServiceGetDiscoverableRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[43]
+	mi := &file_siegel_v1_identity_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2427,7 +2507,7 @@ func (x *DiscoveryServiceGetDiscoverableRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use DiscoveryServiceGetDiscoverableRequest.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceGetDiscoverableRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{43}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{45}
 }
 
 type DiscoveryServiceGetDiscoverableResponse struct {
@@ -2439,7 +2519,7 @@ type DiscoveryServiceGetDiscoverableResponse struct {
 
 func (x *DiscoveryServiceGetDiscoverableResponse) Reset() {
 	*x = DiscoveryServiceGetDiscoverableResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[44]
+	mi := &file_siegel_v1_identity_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2451,7 +2531,7 @@ func (x *DiscoveryServiceGetDiscoverableResponse) String() string {
 func (*DiscoveryServiceGetDiscoverableResponse) ProtoMessage() {}
 
 func (x *DiscoveryServiceGetDiscoverableResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[44]
+	mi := &file_siegel_v1_identity_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2464,7 +2544,7 @@ func (x *DiscoveryServiceGetDiscoverableResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use DiscoveryServiceGetDiscoverableResponse.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceGetDiscoverableResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{44}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *DiscoveryServiceGetDiscoverableResponse) GetOn() bool {
@@ -2483,7 +2563,7 @@ type DiscoveryServiceEvaluateRequest struct {
 
 func (x *DiscoveryServiceEvaluateRequest) Reset() {
 	*x = DiscoveryServiceEvaluateRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[45]
+	mi := &file_siegel_v1_identity_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2495,7 +2575,7 @@ func (x *DiscoveryServiceEvaluateRequest) String() string {
 func (*DiscoveryServiceEvaluateRequest) ProtoMessage() {}
 
 func (x *DiscoveryServiceEvaluateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[45]
+	mi := &file_siegel_v1_identity_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2508,7 +2588,7 @@ func (x *DiscoveryServiceEvaluateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveryServiceEvaluateRequest.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceEvaluateRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{45}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *DiscoveryServiceEvaluateRequest) GetBlinded() [][]byte {
@@ -2529,7 +2609,7 @@ type DiscoveryServiceEvaluateResponse struct {
 
 func (x *DiscoveryServiceEvaluateResponse) Reset() {
 	*x = DiscoveryServiceEvaluateResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[46]
+	mi := &file_siegel_v1_identity_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2541,7 +2621,7 @@ func (x *DiscoveryServiceEvaluateResponse) String() string {
 func (*DiscoveryServiceEvaluateResponse) ProtoMessage() {}
 
 func (x *DiscoveryServiceEvaluateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[46]
+	mi := &file_siegel_v1_identity_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2554,7 +2634,7 @@ func (x *DiscoveryServiceEvaluateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveryServiceEvaluateResponse.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceEvaluateResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{46}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *DiscoveryServiceEvaluateResponse) GetEvaluated() [][]byte {
@@ -2588,7 +2668,7 @@ type DiscoveryServiceBucketsRequest struct {
 
 func (x *DiscoveryServiceBucketsRequest) Reset() {
 	*x = DiscoveryServiceBucketsRequest{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[47]
+	mi := &file_siegel_v1_identity_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2600,7 +2680,7 @@ func (x *DiscoveryServiceBucketsRequest) String() string {
 func (*DiscoveryServiceBucketsRequest) ProtoMessage() {}
 
 func (x *DiscoveryServiceBucketsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[47]
+	mi := &file_siegel_v1_identity_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2613,7 +2693,7 @@ func (x *DiscoveryServiceBucketsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveryServiceBucketsRequest.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceBucketsRequest) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{47}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DiscoveryServiceBucketsRequest) GetPeriod() int64 {
@@ -2639,7 +2719,7 @@ type DiscoveryServiceBucketsResponse struct {
 
 func (x *DiscoveryServiceBucketsResponse) Reset() {
 	*x = DiscoveryServiceBucketsResponse{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[48]
+	mi := &file_siegel_v1_identity_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2651,7 +2731,7 @@ func (x *DiscoveryServiceBucketsResponse) String() string {
 func (*DiscoveryServiceBucketsResponse) ProtoMessage() {}
 
 func (x *DiscoveryServiceBucketsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[48]
+	mi := &file_siegel_v1_identity_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2664,7 +2744,7 @@ func (x *DiscoveryServiceBucketsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveryServiceBucketsResponse.ProtoReflect.Descriptor instead.
 func (*DiscoveryServiceBucketsResponse) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{48}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *DiscoveryServiceBucketsResponse) GetEntries() []*DirectoryEntry {
@@ -2686,7 +2766,7 @@ type DirectoryEntry struct {
 
 func (x *DirectoryEntry) Reset() {
 	*x = DirectoryEntry{}
-	mi := &file_siegel_v1_identity_proto_msgTypes[49]
+	mi := &file_siegel_v1_identity_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2698,7 +2778,7 @@ func (x *DirectoryEntry) String() string {
 func (*DirectoryEntry) ProtoMessage() {}
 
 func (x *DirectoryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_siegel_v1_identity_proto_msgTypes[49]
+	mi := &file_siegel_v1_identity_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2711,7 +2791,7 @@ func (x *DirectoryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectoryEntry.ProtoReflect.Descriptor instead.
 func (*DirectoryEntry) Descriptor() ([]byte, []int) {
-	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{49}
+	return file_siegel_v1_identity_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *DirectoryEntry) GetId() []byte {
@@ -2769,7 +2849,11 @@ const file_siegel_v1_identity_proto_rawDesc = "" +
 	"\n" +
 	"account_id\x18\x01 \x01(\fR\taccountId\x12!\n" +
 	"\fidentity_pub\x18\x02 \x01(\fR\videntityPub\x12!\n" +
-	"\fas_signature\x18\x03 \x01(\fR\vasSignature\"\x14\n" +
+	"\fas_signature\x18\x03 \x01(\fR\vasSignature\"5\n" +
+	"\x14ConfirmNumberRequest\x12\x1d\n" +
+	"\n" +
+	"phone_e164\x18\x01 \x01(\tR\tphoneE164\"\x17\n" +
+	"\x15ConfirmNumberResponse\"\x14\n" +
 	"\x12ListDevicesRequest\"J\n" +
 	"\x13ListDevicesResponse\x123\n" +
 	"\adevices\x18\x01 \x03(\v2\x19.siegel.v1.ExportedDeviceR\adevices\"W\n" +
@@ -2923,7 +3007,7 @@ const file_siegel_v1_identity_proto_rawDesc = "" +
 	"AppVersion\x12\x1c.siegel.v1.AppVersionRequest\x1a\x1d.siegel.v1.AppVersionResponse2\xc2\x01\n" +
 	"\x0fUsernameService\x12R\n" +
 	"\x03Set\x12$.siegel.v1.UsernameServiceSetRequest\x1a%.siegel.v1.UsernameServiceSetResponse\x12[\n" +
-	"\x06Lookup\x12'.siegel.v1.UsernameServiceLookupRequest\x1a(.siegel.v1.UsernameServiceLookupResponse2\xfa\x05\n" +
+	"\x06Lookup\x12'.siegel.v1.UsernameServiceLookupRequest\x1a(.siegel.v1.UsernameServiceLookupResponse2\xce\x06\n" +
 	"\x0eAccountService\x12d\n" +
 	"\x13SetRegistrationLock\x12%.siegel.v1.SetRegistrationLockRequest\x1a&.siegel.v1.SetRegistrationLockResponse\x12Y\n" +
 	"\x06Delete\x12&.siegel.v1.AccountServiceDeleteRequest\x1a'.siegel.v1.AccountServiceDeleteResponse\x12O\n" +
@@ -2933,7 +3017,8 @@ const file_siegel_v1_identity_proto_rawDesc = "" +
 	"\bSetMinor\x12\x1a.siegel.v1.SetMinorRequest\x1a\x1b.siegel.v1.SetMinorResponse\x12L\n" +
 	"\vListDevices\x12\x1d.siegel.v1.ListDevicesRequest\x1a\x1e.siegel.v1.ListDevicesResponse\x12F\n" +
 	"\tAddDevice\x12\x1b.siegel.v1.AddDeviceRequest\x1a\x1c.siegel.v1.AddDeviceResponse\x12O\n" +
-	"\fRemoveDevice\x12\x1e.siegel.v1.RemoveDeviceRequest\x1a\x1f.siegel.v1.RemoveDeviceResponse2\x92\x02\n" +
+	"\fRemoveDevice\x12\x1e.siegel.v1.RemoveDeviceRequest\x1a\x1f.siegel.v1.RemoveDeviceResponse\x12R\n" +
+	"\rConfirmNumber\x12\x1f.siegel.v1.ConfirmNumberRequest\x1a .siegel.v1.ConfirmNumberResponse2\x92\x02\n" +
 	"\vLinkService\x12P\n" +
 	"\x05Begin\x12\".siegel.v1.LinkServiceBeginRequest\x1a#.siegel.v1.LinkServiceBeginResponse\x12Y\n" +
 	"\bComplete\x12%.siegel.v1.LinkServiceCompleteRequest\x1a&.siegel.v1.LinkServiceCompleteResponse\x12V\n" +
@@ -2960,7 +3045,7 @@ func file_siegel_v1_identity_proto_rawDescGZIP() []byte {
 }
 
 var file_siegel_v1_identity_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_siegel_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
+var file_siegel_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
 var file_siegel_v1_identity_proto_goTypes = []any{
 	(Platform)(0),                                   // 0: siegel.v1.Platform
 	(*RequestOtpRequest)(nil),                       // 1: siegel.v1.RequestOtpRequest
@@ -2971,107 +3056,111 @@ var file_siegel_v1_identity_proto_goTypes = []any{
 	(*UsernameServiceSetResponse)(nil),              // 6: siegel.v1.UsernameServiceSetResponse
 	(*UsernameServiceLookupRequest)(nil),            // 7: siegel.v1.UsernameServiceLookupRequest
 	(*UsernameServiceLookupResponse)(nil),           // 8: siegel.v1.UsernameServiceLookupResponse
-	(*ListDevicesRequest)(nil),                      // 9: siegel.v1.ListDevicesRequest
-	(*ListDevicesResponse)(nil),                     // 10: siegel.v1.ListDevicesResponse
-	(*AddDeviceRequest)(nil),                        // 11: siegel.v1.AddDeviceRequest
-	(*AddDeviceResponse)(nil),                       // 12: siegel.v1.AddDeviceResponse
-	(*RemoveDeviceRequest)(nil),                     // 13: siegel.v1.RemoveDeviceRequest
-	(*RemoveDeviceResponse)(nil),                    // 14: siegel.v1.RemoveDeviceResponse
-	(*LinkServiceBeginRequest)(nil),                 // 15: siegel.v1.LinkServiceBeginRequest
-	(*LinkServiceBeginResponse)(nil),                // 16: siegel.v1.LinkServiceBeginResponse
-	(*LinkServiceCompleteRequest)(nil),              // 17: siegel.v1.LinkServiceCompleteRequest
-	(*LinkServiceCompleteResponse)(nil),             // 18: siegel.v1.LinkServiceCompleteResponse
-	(*LinkServiceCollectRequest)(nil),               // 19: siegel.v1.LinkServiceCollectRequest
-	(*LinkServiceCollectResponse)(nil),              // 20: siegel.v1.LinkServiceCollectResponse
-	(*LinkBundle)(nil),                              // 21: siegel.v1.LinkBundle
-	(*LinkedContact)(nil),                           // 22: siegel.v1.LinkedContact
-	(*SetMinorRequest)(nil),                         // 23: siegel.v1.SetMinorRequest
-	(*SetMinorResponse)(nil),                        // 24: siegel.v1.SetMinorResponse
-	(*AccountServiceExportRequest)(nil),             // 25: siegel.v1.AccountServiceExportRequest
-	(*AccountServiceExportResponse)(nil),            // 26: siegel.v1.AccountServiceExportResponse
-	(*ExportedDevice)(nil),                          // 27: siegel.v1.ExportedDevice
-	(*ChangeNumberRequest)(nil),                     // 28: siegel.v1.ChangeNumberRequest
-	(*ChangeNumberResponse)(nil),                    // 29: siegel.v1.ChangeNumberResponse
-	(*SetPushTokenRequest)(nil),                     // 30: siegel.v1.SetPushTokenRequest
-	(*SetPushTokenResponse)(nil),                    // 31: siegel.v1.SetPushTokenResponse
-	(*SetRegistrationLockRequest)(nil),              // 32: siegel.v1.SetRegistrationLockRequest
-	(*SetRegistrationLockResponse)(nil),             // 33: siegel.v1.SetRegistrationLockResponse
-	(*AccountServiceDeleteRequest)(nil),             // 34: siegel.v1.AccountServiceDeleteRequest
-	(*AccountServiceDeleteResponse)(nil),            // 35: siegel.v1.AccountServiceDeleteResponse
-	(*ProfileServiceSetRequest)(nil),                // 36: siegel.v1.ProfileServiceSetRequest
-	(*ProfileServiceSetResponse)(nil),               // 37: siegel.v1.ProfileServiceSetResponse
-	(*ProfileServiceGetRequest)(nil),                // 38: siegel.v1.ProfileServiceGetRequest
-	(*ProfileServiceGetResponse)(nil),               // 39: siegel.v1.ProfileServiceGetResponse
-	(*AppVersionRequest)(nil),                       // 40: siegel.v1.AppVersionRequest
-	(*AppVersionResponse)(nil),                      // 41: siegel.v1.AppVersionResponse
-	(*DiscoveryServiceSetDiscoverableRequest)(nil),  // 42: siegel.v1.DiscoveryServiceSetDiscoverableRequest
-	(*DiscoveryServiceSetDiscoverableResponse)(nil), // 43: siegel.v1.DiscoveryServiceSetDiscoverableResponse
-	(*DiscoveryServiceGetDiscoverableRequest)(nil),  // 44: siegel.v1.DiscoveryServiceGetDiscoverableRequest
-	(*DiscoveryServiceGetDiscoverableResponse)(nil), // 45: siegel.v1.DiscoveryServiceGetDiscoverableResponse
-	(*DiscoveryServiceEvaluateRequest)(nil),         // 46: siegel.v1.DiscoveryServiceEvaluateRequest
-	(*DiscoveryServiceEvaluateResponse)(nil),        // 47: siegel.v1.DiscoveryServiceEvaluateResponse
-	(*DiscoveryServiceBucketsRequest)(nil),          // 48: siegel.v1.DiscoveryServiceBucketsRequest
-	(*DiscoveryServiceBucketsResponse)(nil),         // 49: siegel.v1.DiscoveryServiceBucketsResponse
-	(*DirectoryEntry)(nil),                          // 50: siegel.v1.DirectoryEntry
+	(*ConfirmNumberRequest)(nil),                    // 9: siegel.v1.ConfirmNumberRequest
+	(*ConfirmNumberResponse)(nil),                   // 10: siegel.v1.ConfirmNumberResponse
+	(*ListDevicesRequest)(nil),                      // 11: siegel.v1.ListDevicesRequest
+	(*ListDevicesResponse)(nil),                     // 12: siegel.v1.ListDevicesResponse
+	(*AddDeviceRequest)(nil),                        // 13: siegel.v1.AddDeviceRequest
+	(*AddDeviceResponse)(nil),                       // 14: siegel.v1.AddDeviceResponse
+	(*RemoveDeviceRequest)(nil),                     // 15: siegel.v1.RemoveDeviceRequest
+	(*RemoveDeviceResponse)(nil),                    // 16: siegel.v1.RemoveDeviceResponse
+	(*LinkServiceBeginRequest)(nil),                 // 17: siegel.v1.LinkServiceBeginRequest
+	(*LinkServiceBeginResponse)(nil),                // 18: siegel.v1.LinkServiceBeginResponse
+	(*LinkServiceCompleteRequest)(nil),              // 19: siegel.v1.LinkServiceCompleteRequest
+	(*LinkServiceCompleteResponse)(nil),             // 20: siegel.v1.LinkServiceCompleteResponse
+	(*LinkServiceCollectRequest)(nil),               // 21: siegel.v1.LinkServiceCollectRequest
+	(*LinkServiceCollectResponse)(nil),              // 22: siegel.v1.LinkServiceCollectResponse
+	(*LinkBundle)(nil),                              // 23: siegel.v1.LinkBundle
+	(*LinkedContact)(nil),                           // 24: siegel.v1.LinkedContact
+	(*SetMinorRequest)(nil),                         // 25: siegel.v1.SetMinorRequest
+	(*SetMinorResponse)(nil),                        // 26: siegel.v1.SetMinorResponse
+	(*AccountServiceExportRequest)(nil),             // 27: siegel.v1.AccountServiceExportRequest
+	(*AccountServiceExportResponse)(nil),            // 28: siegel.v1.AccountServiceExportResponse
+	(*ExportedDevice)(nil),                          // 29: siegel.v1.ExportedDevice
+	(*ChangeNumberRequest)(nil),                     // 30: siegel.v1.ChangeNumberRequest
+	(*ChangeNumberResponse)(nil),                    // 31: siegel.v1.ChangeNumberResponse
+	(*SetPushTokenRequest)(nil),                     // 32: siegel.v1.SetPushTokenRequest
+	(*SetPushTokenResponse)(nil),                    // 33: siegel.v1.SetPushTokenResponse
+	(*SetRegistrationLockRequest)(nil),              // 34: siegel.v1.SetRegistrationLockRequest
+	(*SetRegistrationLockResponse)(nil),             // 35: siegel.v1.SetRegistrationLockResponse
+	(*AccountServiceDeleteRequest)(nil),             // 36: siegel.v1.AccountServiceDeleteRequest
+	(*AccountServiceDeleteResponse)(nil),            // 37: siegel.v1.AccountServiceDeleteResponse
+	(*ProfileServiceSetRequest)(nil),                // 38: siegel.v1.ProfileServiceSetRequest
+	(*ProfileServiceSetResponse)(nil),               // 39: siegel.v1.ProfileServiceSetResponse
+	(*ProfileServiceGetRequest)(nil),                // 40: siegel.v1.ProfileServiceGetRequest
+	(*ProfileServiceGetResponse)(nil),               // 41: siegel.v1.ProfileServiceGetResponse
+	(*AppVersionRequest)(nil),                       // 42: siegel.v1.AppVersionRequest
+	(*AppVersionResponse)(nil),                      // 43: siegel.v1.AppVersionResponse
+	(*DiscoveryServiceSetDiscoverableRequest)(nil),  // 44: siegel.v1.DiscoveryServiceSetDiscoverableRequest
+	(*DiscoveryServiceSetDiscoverableResponse)(nil), // 45: siegel.v1.DiscoveryServiceSetDiscoverableResponse
+	(*DiscoveryServiceGetDiscoverableRequest)(nil),  // 46: siegel.v1.DiscoveryServiceGetDiscoverableRequest
+	(*DiscoveryServiceGetDiscoverableResponse)(nil), // 47: siegel.v1.DiscoveryServiceGetDiscoverableResponse
+	(*DiscoveryServiceEvaluateRequest)(nil),         // 48: siegel.v1.DiscoveryServiceEvaluateRequest
+	(*DiscoveryServiceEvaluateResponse)(nil),        // 49: siegel.v1.DiscoveryServiceEvaluateResponse
+	(*DiscoveryServiceBucketsRequest)(nil),          // 50: siegel.v1.DiscoveryServiceBucketsRequest
+	(*DiscoveryServiceBucketsResponse)(nil),         // 51: siegel.v1.DiscoveryServiceBucketsResponse
+	(*DirectoryEntry)(nil),                          // 52: siegel.v1.DirectoryEntry
 }
 var file_siegel_v1_identity_proto_depIdxs = []int32{
 	0,  // 0: siegel.v1.RequestOtpRequest.platform:type_name -> siegel.v1.Platform
 	0,  // 1: siegel.v1.VerifyRequest.platform:type_name -> siegel.v1.Platform
-	27, // 2: siegel.v1.ListDevicesResponse.devices:type_name -> siegel.v1.ExportedDevice
+	29, // 2: siegel.v1.ListDevicesResponse.devices:type_name -> siegel.v1.ExportedDevice
 	0,  // 3: siegel.v1.AddDeviceRequest.platform:type_name -> siegel.v1.Platform
-	22, // 4: siegel.v1.LinkBundle.contacts:type_name -> siegel.v1.LinkedContact
-	27, // 5: siegel.v1.AccountServiceExportResponse.devices:type_name -> siegel.v1.ExportedDevice
+	24, // 4: siegel.v1.LinkBundle.contacts:type_name -> siegel.v1.LinkedContact
+	29, // 5: siegel.v1.AccountServiceExportResponse.devices:type_name -> siegel.v1.ExportedDevice
 	0,  // 6: siegel.v1.ExportedDevice.platform:type_name -> siegel.v1.Platform
 	0,  // 7: siegel.v1.AppVersionRequest.platform:type_name -> siegel.v1.Platform
-	50, // 8: siegel.v1.DiscoveryServiceBucketsResponse.entries:type_name -> siegel.v1.DirectoryEntry
+	52, // 8: siegel.v1.DiscoveryServiceBucketsResponse.entries:type_name -> siegel.v1.DirectoryEntry
 	1,  // 9: siegel.v1.RegistrationService.RequestOtp:input_type -> siegel.v1.RequestOtpRequest
 	3,  // 10: siegel.v1.RegistrationService.Verify:input_type -> siegel.v1.VerifyRequest
-	40, // 11: siegel.v1.RegistrationService.AppVersion:input_type -> siegel.v1.AppVersionRequest
+	42, // 11: siegel.v1.RegistrationService.AppVersion:input_type -> siegel.v1.AppVersionRequest
 	5,  // 12: siegel.v1.UsernameService.Set:input_type -> siegel.v1.UsernameServiceSetRequest
 	7,  // 13: siegel.v1.UsernameService.Lookup:input_type -> siegel.v1.UsernameServiceLookupRequest
-	32, // 14: siegel.v1.AccountService.SetRegistrationLock:input_type -> siegel.v1.SetRegistrationLockRequest
-	34, // 15: siegel.v1.AccountService.Delete:input_type -> siegel.v1.AccountServiceDeleteRequest
-	30, // 16: siegel.v1.AccountService.SetPushToken:input_type -> siegel.v1.SetPushTokenRequest
-	28, // 17: siegel.v1.AccountService.ChangeNumber:input_type -> siegel.v1.ChangeNumberRequest
-	25, // 18: siegel.v1.AccountService.Export:input_type -> siegel.v1.AccountServiceExportRequest
-	23, // 19: siegel.v1.AccountService.SetMinor:input_type -> siegel.v1.SetMinorRequest
-	9,  // 20: siegel.v1.AccountService.ListDevices:input_type -> siegel.v1.ListDevicesRequest
-	11, // 21: siegel.v1.AccountService.AddDevice:input_type -> siegel.v1.AddDeviceRequest
-	13, // 22: siegel.v1.AccountService.RemoveDevice:input_type -> siegel.v1.RemoveDeviceRequest
-	15, // 23: siegel.v1.LinkService.Begin:input_type -> siegel.v1.LinkServiceBeginRequest
-	17, // 24: siegel.v1.LinkService.Complete:input_type -> siegel.v1.LinkServiceCompleteRequest
-	19, // 25: siegel.v1.LinkService.Collect:input_type -> siegel.v1.LinkServiceCollectRequest
-	36, // 26: siegel.v1.ProfileService.Set:input_type -> siegel.v1.ProfileServiceSetRequest
-	38, // 27: siegel.v1.ProfileService.Get:input_type -> siegel.v1.ProfileServiceGetRequest
-	42, // 28: siegel.v1.DiscoveryService.SetDiscoverable:input_type -> siegel.v1.DiscoveryServiceSetDiscoverableRequest
-	44, // 29: siegel.v1.DiscoveryService.GetDiscoverable:input_type -> siegel.v1.DiscoveryServiceGetDiscoverableRequest
-	46, // 30: siegel.v1.DiscoveryService.Evaluate:input_type -> siegel.v1.DiscoveryServiceEvaluateRequest
-	48, // 31: siegel.v1.DiscoveryService.Buckets:input_type -> siegel.v1.DiscoveryServiceBucketsRequest
-	2,  // 32: siegel.v1.RegistrationService.RequestOtp:output_type -> siegel.v1.RequestOtpResponse
-	4,  // 33: siegel.v1.RegistrationService.Verify:output_type -> siegel.v1.VerifyResponse
-	41, // 34: siegel.v1.RegistrationService.AppVersion:output_type -> siegel.v1.AppVersionResponse
-	6,  // 35: siegel.v1.UsernameService.Set:output_type -> siegel.v1.UsernameServiceSetResponse
-	8,  // 36: siegel.v1.UsernameService.Lookup:output_type -> siegel.v1.UsernameServiceLookupResponse
-	33, // 37: siegel.v1.AccountService.SetRegistrationLock:output_type -> siegel.v1.SetRegistrationLockResponse
-	35, // 38: siegel.v1.AccountService.Delete:output_type -> siegel.v1.AccountServiceDeleteResponse
-	31, // 39: siegel.v1.AccountService.SetPushToken:output_type -> siegel.v1.SetPushTokenResponse
-	29, // 40: siegel.v1.AccountService.ChangeNumber:output_type -> siegel.v1.ChangeNumberResponse
-	26, // 41: siegel.v1.AccountService.Export:output_type -> siegel.v1.AccountServiceExportResponse
-	24, // 42: siegel.v1.AccountService.SetMinor:output_type -> siegel.v1.SetMinorResponse
-	10, // 43: siegel.v1.AccountService.ListDevices:output_type -> siegel.v1.ListDevicesResponse
-	12, // 44: siegel.v1.AccountService.AddDevice:output_type -> siegel.v1.AddDeviceResponse
-	14, // 45: siegel.v1.AccountService.RemoveDevice:output_type -> siegel.v1.RemoveDeviceResponse
-	16, // 46: siegel.v1.LinkService.Begin:output_type -> siegel.v1.LinkServiceBeginResponse
-	18, // 47: siegel.v1.LinkService.Complete:output_type -> siegel.v1.LinkServiceCompleteResponse
-	20, // 48: siegel.v1.LinkService.Collect:output_type -> siegel.v1.LinkServiceCollectResponse
-	37, // 49: siegel.v1.ProfileService.Set:output_type -> siegel.v1.ProfileServiceSetResponse
-	39, // 50: siegel.v1.ProfileService.Get:output_type -> siegel.v1.ProfileServiceGetResponse
-	43, // 51: siegel.v1.DiscoveryService.SetDiscoverable:output_type -> siegel.v1.DiscoveryServiceSetDiscoverableResponse
-	45, // 52: siegel.v1.DiscoveryService.GetDiscoverable:output_type -> siegel.v1.DiscoveryServiceGetDiscoverableResponse
-	47, // 53: siegel.v1.DiscoveryService.Evaluate:output_type -> siegel.v1.DiscoveryServiceEvaluateResponse
-	49, // 54: siegel.v1.DiscoveryService.Buckets:output_type -> siegel.v1.DiscoveryServiceBucketsResponse
-	32, // [32:55] is the sub-list for method output_type
-	9,  // [9:32] is the sub-list for method input_type
+	34, // 14: siegel.v1.AccountService.SetRegistrationLock:input_type -> siegel.v1.SetRegistrationLockRequest
+	36, // 15: siegel.v1.AccountService.Delete:input_type -> siegel.v1.AccountServiceDeleteRequest
+	32, // 16: siegel.v1.AccountService.SetPushToken:input_type -> siegel.v1.SetPushTokenRequest
+	30, // 17: siegel.v1.AccountService.ChangeNumber:input_type -> siegel.v1.ChangeNumberRequest
+	27, // 18: siegel.v1.AccountService.Export:input_type -> siegel.v1.AccountServiceExportRequest
+	25, // 19: siegel.v1.AccountService.SetMinor:input_type -> siegel.v1.SetMinorRequest
+	11, // 20: siegel.v1.AccountService.ListDevices:input_type -> siegel.v1.ListDevicesRequest
+	13, // 21: siegel.v1.AccountService.AddDevice:input_type -> siegel.v1.AddDeviceRequest
+	15, // 22: siegel.v1.AccountService.RemoveDevice:input_type -> siegel.v1.RemoveDeviceRequest
+	9,  // 23: siegel.v1.AccountService.ConfirmNumber:input_type -> siegel.v1.ConfirmNumberRequest
+	17, // 24: siegel.v1.LinkService.Begin:input_type -> siegel.v1.LinkServiceBeginRequest
+	19, // 25: siegel.v1.LinkService.Complete:input_type -> siegel.v1.LinkServiceCompleteRequest
+	21, // 26: siegel.v1.LinkService.Collect:input_type -> siegel.v1.LinkServiceCollectRequest
+	38, // 27: siegel.v1.ProfileService.Set:input_type -> siegel.v1.ProfileServiceSetRequest
+	40, // 28: siegel.v1.ProfileService.Get:input_type -> siegel.v1.ProfileServiceGetRequest
+	44, // 29: siegel.v1.DiscoveryService.SetDiscoverable:input_type -> siegel.v1.DiscoveryServiceSetDiscoverableRequest
+	46, // 30: siegel.v1.DiscoveryService.GetDiscoverable:input_type -> siegel.v1.DiscoveryServiceGetDiscoverableRequest
+	48, // 31: siegel.v1.DiscoveryService.Evaluate:input_type -> siegel.v1.DiscoveryServiceEvaluateRequest
+	50, // 32: siegel.v1.DiscoveryService.Buckets:input_type -> siegel.v1.DiscoveryServiceBucketsRequest
+	2,  // 33: siegel.v1.RegistrationService.RequestOtp:output_type -> siegel.v1.RequestOtpResponse
+	4,  // 34: siegel.v1.RegistrationService.Verify:output_type -> siegel.v1.VerifyResponse
+	43, // 35: siegel.v1.RegistrationService.AppVersion:output_type -> siegel.v1.AppVersionResponse
+	6,  // 36: siegel.v1.UsernameService.Set:output_type -> siegel.v1.UsernameServiceSetResponse
+	8,  // 37: siegel.v1.UsernameService.Lookup:output_type -> siegel.v1.UsernameServiceLookupResponse
+	35, // 38: siegel.v1.AccountService.SetRegistrationLock:output_type -> siegel.v1.SetRegistrationLockResponse
+	37, // 39: siegel.v1.AccountService.Delete:output_type -> siegel.v1.AccountServiceDeleteResponse
+	33, // 40: siegel.v1.AccountService.SetPushToken:output_type -> siegel.v1.SetPushTokenResponse
+	31, // 41: siegel.v1.AccountService.ChangeNumber:output_type -> siegel.v1.ChangeNumberResponse
+	28, // 42: siegel.v1.AccountService.Export:output_type -> siegel.v1.AccountServiceExportResponse
+	26, // 43: siegel.v1.AccountService.SetMinor:output_type -> siegel.v1.SetMinorResponse
+	12, // 44: siegel.v1.AccountService.ListDevices:output_type -> siegel.v1.ListDevicesResponse
+	14, // 45: siegel.v1.AccountService.AddDevice:output_type -> siegel.v1.AddDeviceResponse
+	16, // 46: siegel.v1.AccountService.RemoveDevice:output_type -> siegel.v1.RemoveDeviceResponse
+	10, // 47: siegel.v1.AccountService.ConfirmNumber:output_type -> siegel.v1.ConfirmNumberResponse
+	18, // 48: siegel.v1.LinkService.Begin:output_type -> siegel.v1.LinkServiceBeginResponse
+	20, // 49: siegel.v1.LinkService.Complete:output_type -> siegel.v1.LinkServiceCompleteResponse
+	22, // 50: siegel.v1.LinkService.Collect:output_type -> siegel.v1.LinkServiceCollectResponse
+	39, // 51: siegel.v1.ProfileService.Set:output_type -> siegel.v1.ProfileServiceSetResponse
+	41, // 52: siegel.v1.ProfileService.Get:output_type -> siegel.v1.ProfileServiceGetResponse
+	45, // 53: siegel.v1.DiscoveryService.SetDiscoverable:output_type -> siegel.v1.DiscoveryServiceSetDiscoverableResponse
+	47, // 54: siegel.v1.DiscoveryService.GetDiscoverable:output_type -> siegel.v1.DiscoveryServiceGetDiscoverableResponse
+	49, // 55: siegel.v1.DiscoveryService.Evaluate:output_type -> siegel.v1.DiscoveryServiceEvaluateResponse
+	51, // 56: siegel.v1.DiscoveryService.Buckets:output_type -> siegel.v1.DiscoveryServiceBucketsResponse
+	33, // [33:57] is the sub-list for method output_type
+	9,  // [9:33] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -3088,7 +3177,7 @@ func file_siegel_v1_identity_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_siegel_v1_identity_proto_rawDesc), len(file_siegel_v1_identity_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   50,
+			NumMessages:   52,
 			NumExtensions: 0,
 			NumServices:   6,
 		},

@@ -161,6 +161,26 @@ pub(crate) const NOTICE: &str = "notice";
 pub(crate) const REVIEWED: &str = "reports_reviewed";
 /// The contact link changed while under 18: tell the server on the next connect.
 pub(crate) const MINOR_SYNC: &str = "minor_sync";
+/// Set once the server has our number under its current phone pepper (replacing OpenBao).
+pub(crate) const NUMBER_CONFIRMED: &str = "number_confirmed_2";
+
+/// Authentication Service keys this build trusts besides the one pinned at registration
+/// (CRY-08): production's first AS key, which keeps vouching for the accounts it signed after
+/// OpenBao was replaced, and its successor. Verifying needs only these public halves.
+pub(crate) const KNOWN_AS_KEYS: &[[u8; 32]] = &[
+    // VVfk9sVC9RdnVFW1ch84Svd1dJymRWx7FPp5hsV3Daw= (OpenBao "bao", 2026-10-14)
+    [
+        0x55, 0x57, 0xe4, 0xf6, 0xc5, 0x42, 0xf5, 0x17, 0x67, 0x54, 0x55, 0xb5, 0x72, 0x1f, 0x38,
+        0x4a, 0xf7, 0x75, 0x74, 0x9c, 0xa6, 0x45, 0x6c, 0x7b, 0x14, 0xfa, 0x79, 0x86, 0xc5, 0x77,
+        0x0d, 0xac,
+    ],
+    // Frwb1YSLcdCcDXqYYng2E/BzVSI0quxMWIFy5WLWK6w= (OpenBao "bao2", 2026-11-30)
+    [
+        0x16, 0xbc, 0x1b, 0xd5, 0x84, 0x8b, 0x71, 0xd0, 0x9c, 0x0d, 0x7a, 0x98, 0x62, 0x78, 0x36,
+        0x13, 0xf0, 0x73, 0x55, 0x22, 0x34, 0xaa, 0xec, 0x4c, 0x58, 0x81, 0x72, 0xe5, 0x62, 0xd6,
+        0x2b, 0xac,
+    ],
+];
 
 pub struct SiegelCore {
     store: Mutex<Option<SqlCipher>>,

@@ -60,6 +60,23 @@ impl SiegelCore {
         self.put(PHONE, phone.as_bytes())
     }
 
+    /// Once: our number to the server, so the account moves to its current phone pepper
+    /// (OpenBao was replaced). Retried on each connect until the server takes it.
+    pub(crate) async fn confirm_number(&self) -> Result<(), CoreError> {
+        if self.is_linked_device() || self.get(crate::NUMBER_CONFIRMED)?.is_some() {
+            return Ok(());
+        }
+        let Some(phone) = self.my_phone() else {
+            return Ok(()); // an account from before the number was kept: moves at its next sign-in
+        };
+        match self.net.confirm_number(&self.token()?, &phone).await {
+            Ok(()) => self.put(crate::NUMBER_CONFIRMED, b"1"),
+            // Not ours by the server's count (changed elsewhere): asking again won't help.
+            Err(e) if e.code == "phone_mismatch" => self.put(crate::NUMBER_CONFIRMED, b"-"),
+            Err(e) => Err(e.into()),
+        }
+    }
+
     /// DISC-03: "Let people who have my number find me".
     pub async fn set_discoverable(&self, on: bool) -> Result<(), CoreError> {
         let phone = if on {

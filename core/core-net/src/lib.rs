@@ -521,6 +521,16 @@ impl Client {
         .map(|_| ())
     }
 
+    /// Our own number, so the account moves to the current phone pepper (replacing OpenBao).
+    pub async fn confirm_number(&self, token: &str, phone: &str) -> Result<(), Error> {
+        let req = pb::ConfirmNumberRequest {
+            phone_e164: phone.into(),
+        };
+        self.call::<pb::ConfirmNumberResponse>("AccountService/ConfirmNumber", &req, Some(token))
+            .await
+            .map(|_| ())
+    }
+
     pub async fn discoverable(&self, token: &str) -> Result<bool, Error> {
         let r: pb::DiscoveryServiceGetDiscoverableResponse = self
             .call(

@@ -30,13 +30,17 @@ type server struct {
 	attest    func(ctx context.Context, platform siegelv1.Platform, phone, token string) error
 	sendSMS   func(ctx context.Context, phone, code string) error
 	hmacPhone func(ctx context.Context, phone string) ([]byte, error)
-	signAS    func(ctx context.Context, msg []byte) ([]byte, error)
-	hub       *hub
-	sendPush  func(ctx context.Context, platform siegelv1.Platform, token string, urgent bool) error
-	vapid     *vapid // M8 part 6: Web Push; nil without SIEGEL_VAPID_KEY
-	pushes    pushes
-	blobs     blobStore
-	disc      discKeys
+	// While OpenBao is being replaced: the number's hash under the old pepper, for rows not
+	// moved over yet (nil when not replacing). pepper is the current one's number (1, then 2).
+	hmacPhoneOld func(ctx context.Context, phone string) ([]byte, error)
+	pepper       int
+	signAS       func(ctx context.Context, msg []byte) ([]byte, error)
+	hub          *hub
+	sendPush     func(ctx context.Context, platform siegelv1.Platform, token string, urgent bool) error
+	vapid        *vapid // M8 part 6: Web Push; nil without SIEGEL_VAPID_KEY
+	pushes       pushes
+	blobs        blobStore
+	disc         discKeys
 
 	fetchASPublic func(ctx context.Context) ([]byte, error)
 	asMu          sync.Mutex
@@ -99,6 +103,25 @@ func (l *ipLimiter) allow(ip string, max int) bool {
 	return l.counts[ip] <= max
 }
 
+// numberHashes: the number's hash under the current pepper (for writing), and every hash an
+// existing row may hold it under (for finding): the current one, then the old pepper's while
+// OpenBao is being replaced and the old one still answers.
+func (s *server) numberHashes(ctx context.Context, phone string) ([]byte, [][]byte, error) {
+	h, err := s.hmacPhone(ctx, phone)
+	if err != nil {
+		return nil, nil, err
+	}
+	hs := [][]byte{h}
+	if s.hmacPhoneOld != nil {
+		if old, err := s.hmacPhoneOld(ctx, phone); err == nil {
+			hs = append(hs, old)
+		} else {
+			slog.Warn("old phone pepper unavailable", "err", err) // unmoved rows can't be found now
+		}
+	}
+	return h, hs, nil
+}
+
 // asPublicKey is fetched lazily so the server starts while OpenBao is still sealed.
 func (s *server) asPublicKey(ctx context.Context) ([]byte, error) {
 	s.asMu.Lock()
@@ -136,11 +159,11 @@ func (s *server) RequestOtp(ctx context.Context, req *connect.Request[siegelv1.R
 	if !s.ipHits.allow("otp|"+peerIP(req.Peer()), s.cfg.otpPerIP) {
 		return nil, cerr(connect.CodeResourceExhausted, "rate_limited")
 	}
-	h, err := s.hmacPhone(ctx, phone)
+	h, hs, err := s.numberHashes(ctx, phone)
 	if err != nil {
 		return nil, internal(err)
 	}
-	if b, err := s.banned(ctx, h); err != nil {
+	if b, err := s.banned(ctx, hs); err != nil {
 		return nil, internal(err)
 	} else if b {
 		return nil, cerr(connect.CodePermissionDenied, "number_banned") // M7: no SMS for a banned number
@@ -220,11 +243,11 @@ func (s *server) Verify(ctx context.Context, req *connect.Request[siegelv1.Verif
 	if len(m.IdentityPub) != ed25519.PublicKeySize {
 		return nil, cerr(connect.CodeInvalidArgument, "identity_pub_invalid")
 	}
-	h, err := s.hmacPhone(ctx, m.PhoneE164)
+	h, hs, err := s.numberHashes(ctx, m.PhoneE164)
 	if err != nil {
 		return nil, internal(err)
 	}
-	if b, err := s.banned(ctx, h); err != nil {
+	if b, err := s.banned(ctx, hs); err != nil {
 		return nil, internal(err)
 	} else if b {
 		return nil, cerr(connect.CodePermissionDenied, "number_banned")
@@ -243,7 +266,7 @@ func (s *server) Verify(ctx context.Context, req *connect.Request[siegelv1.Verif
 	)
 	err = s.db.QueryRow(ctx, `SELECT id, reg_lock_hash, reg_lock_locked_until,
 		NOT EXISTS (SELECT 1 FROM devices d WHERE d.account_id = a.id AND d.last_seen_day > current_date - $2::int)
-		FROM accounts a WHERE phone_hmac = $1`, h, s.cfg.lockLapseDay).Scan(&accountID, &lockHash, &lockedUntil, &lapsed)
+		FROM accounts a WHERE phone_hmac = ANY($1)`, hs, s.cfg.lockLapseDay).Scan(&accountID, &lockHash, &lockedUntil, &lapsed)
 	existing := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return nil, internal(err)
@@ -283,13 +306,13 @@ func (s *server) Verify(ctx context.Context, req *connect.Request[siegelv1.Verif
 				return err
 			}
 			_, err := tx.Exec(ctx, `UPDATE accounts SET identity_pub = $2, as_signature = $3, reg_lock_attempts = 0,
-				reg_lock_hash = CASE WHEN $4 THEN NULL ELSE reg_lock_hash END WHERE id = $1`,
-				accountID, m.IdentityPub, sig, lapsed)
+				reg_lock_hash = CASE WHEN $4 THEN NULL ELSE reg_lock_hash END, phone_hmac = $5, phone_pepper = $6 WHERE id = $1`,
+				accountID, m.IdentityPub, sig, lapsed, h, s.pepper)
 			if err != nil {
 				return err
 			}
-		} else if _, err := tx.Exec(ctx, `INSERT INTO accounts (id, phone_hmac, identity_pub, as_signature) VALUES ($1, $2, $3, $4)`,
-			accountID, h, m.IdentityPub, sig); err != nil {
+		} else if _, err := tx.Exec(ctx, `INSERT INTO accounts (id, phone_hmac, identity_pub, as_signature, phone_pepper) VALUES ($1, $2, $3, $4, $5)`,
+			accountID, h, m.IdentityPub, sig, s.pepper); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO devices (account_id, device_id, token_hash, platform) VALUES ($1, $2, $3, $4)`,
@@ -386,17 +409,19 @@ func (s *server) ChangeNumber(ctx context.Context, req *connect.Request[siegelv1
 	if changedAt != nil && time.Since(*changedAt) < numberChangeEvery {
 		return nil, cerr(connect.CodeFailedPrecondition, "number_change_too_soon")
 	}
-	h, err := s.hmacPhone(ctx, m.PhoneE164)
+	h, hs, err := s.numberHashes(ctx, m.PhoneE164)
 	if err != nil {
 		return nil, internal(err)
 	}
-	if b, err := s.banned(ctx, h); err != nil {
+	if b, err := s.banned(ctx, hs); err != nil {
 		return nil, internal(err)
 	} else if b {
 		return nil, cerr(connect.CodePermissionDenied, "number_banned")
 	}
-	if subtle.ConstantTimeCompare(current, h) == 1 {
-		return nil, cerr(connect.CodeInvalidArgument, "number_same")
+	for _, x := range hs {
+		if subtle.ConstantTimeCompare(current, x) == 1 {
+			return nil, cerr(connect.CodeInvalidArgument, "number_same")
+		}
 	}
 	if err := s.checkOtp(ctx, h, m.Otp); err != nil {
 		return nil, err
@@ -407,7 +432,7 @@ func (s *server) ChangeNumber(ctx context.Context, req *connect.Request[siegelv1
 	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		var other [16]byte
 		err := tx.QueryRow(ctx, `UPDATE accounts SET phone_hmac = NULL, number_removed = true
-			WHERE phone_hmac = $1 RETURNING id`, h).Scan(&other)
+			WHERE phone_hmac = ANY($1) RETURNING id`, hs).Scan(&other)
 		if err == nil {
 			// The number was recycled (or SIM-swapped): its old account stays, without it.
 			if _, err := tx.Exec(ctx, `DELETE FROM discovery WHERE account_id = $1`, other); err != nil {
@@ -424,8 +449,8 @@ func (s *server) ChangeNumber(ctx context.Context, req *connect.Request[siegelv1
 		if _, err := tx.Exec(ctx, `DELETE FROM discovery WHERE account_id = $1`, me); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `UPDATE accounts SET phone_hmac = $2, number_changed_at = now(),
-			number_removed = false WHERE id = $1`, me, h); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE accounts SET phone_hmac = $2, phone_pepper = $3, number_changed_at = now(),
+			number_removed = false WHERE id = $1`, me, h, s.pepper); err != nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `DELETE FROM otps WHERE phone_hmac = $1`, h)
@@ -454,11 +479,11 @@ func (s *server) issueCode(ctx context.Context, phone string, a act) (string, er
 	if !e164.MatchString(phone) {
 		return "", errors.New("the number must be in E.164 form, like +34611223344")
 	}
-	h, err := s.hmacPhone(ctx, phone)
+	h, hs, err := s.numberHashes(ctx, phone)
 	if err != nil {
 		return "", err
 	}
-	if b, err := s.banned(ctx, h); err != nil {
+	if b, err := s.banned(ctx, hs); err != nil {
 		return "", err
 	} else if b {
 		return "", errors.New("that number is banned")

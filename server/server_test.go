@@ -1073,3 +1073,43 @@ func TestIssueCode(t *testing.T) { // SMS didn't arrive: an operator issues the 
 		t.Fatal("a reason is required", err)
 	}
 }
+
+func TestReplacingThePhonePepper(t *testing.T) { // OpenBao replaced: accounts move as numbers are seen
+	e := setup(t)
+	a, err := e.register("+34600000071", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := e.register("+34600000072", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The second OpenBao arrives: a new pepper, the old one still answering.
+	old := e.s.hmacPhone
+	e.s.hmacPhoneOld, e.s.pepper = old, 2
+	e.s.hmacPhone = func(_ context.Context, p string) ([]byte, error) {
+		h := sha256.Sum256([]byte("new pepper " + p))
+		return h[:], nil
+	}
+	pepper := func(acct []byte) (n int) {
+		e.s.db.QueryRow(e.ctx, `SELECT phone_pepper FROM accounts WHERE id = $1`, acct).Scan(&n)
+		return n
+	}
+	// Signing in again finds the account under the old pepper and moves it.
+	again, err := e.register("+34600000071", "")
+	if err != nil || !again.ExistingAccount || !bytes.Equal(again.AccountId, a.AccountId) || pepper(a.AccountId) != 2 {
+		t.Fatal("sign-in under the old pepper", err)
+	}
+	// An app confirms its own number; someone else's is refused.
+	_, acct := e.clients(b.DeviceToken)
+	_, err = acct.ConfirmNumber(e.ctx, connect.NewRequest(&siegelv1.ConfirmNumberRequest{PhoneE164: "+34600000071"}))
+	want(t, errMsg(err), "phone_mismatch")
+	if _, err := acct.ConfirmNumber(e.ctx, connect.NewRequest(&siegelv1.ConfirmNumberRequest{PhoneE164: "+34600000072"})); err != nil || pepper(b.AccountId) != 2 {
+		t.Fatal("confirm", err)
+	}
+	// The old OpenBao gone: moved accounts are still found.
+	e.s.hmacPhoneOld = func(context.Context, string) ([]byte, error) { return nil, errors.New("sealed") }
+	if res, err := e.register("+34600000072", ""); err != nil || !bytes.Equal(res.AccountId, b.AccountId) {
+		t.Fatal("moved account lost", err)
+	}
+}

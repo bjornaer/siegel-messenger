@@ -116,16 +116,8 @@ func (s discovery) SetDiscoverable(ctx context.Context, req *connect.Request[sie
 		return nil, cerr(connect.CodeInvalidArgument, "phone_invalid")
 	}
 	// Only our own number: it must hash to the account's (ID-05). Nobody can list someone else's.
-	h, err := s.hmacPhone(ctx, phone)
-	if err != nil {
-		return nil, internal(err)
-	}
-	var stored []byte
-	if err := s.db.QueryRow(ctx, `SELECT phone_hmac FROM accounts WHERE id = $1`, acct).Scan(&stored); err != nil {
-		return nil, internal(err)
-	}
-	if subtle.ConstantTimeCompare(stored, h) != 1 {
-		return nil, cerr(connect.CodePermissionDenied, "phone_mismatch")
+	if err := s.confirmNumber(ctx, acct, phone); err != nil {
+		return nil, err
 	}
 	m, err := s.disc.scalar(ctx, "master")
 	if err != nil {
@@ -303,4 +295,58 @@ func (s discovery) Buckets(ctx context.Context, req *connect.Request[siegelv1.Di
 		}
 	}
 	return connect.NewResponse(res), nil
+}
+
+// confirmNumber checks `phone` is the account's own: it hashes to the stored one under either
+// pepper. One still under the old pepper moves to the current one (replacing OpenBao).
+func (s *server) confirmNumber(ctx context.Context, acct [16]byte, phone string) error {
+	h, hs, err := s.numberHashes(ctx, phone)
+	if err != nil {
+		return internal(err)
+	}
+	var stored []byte
+	if err := s.db.QueryRow(ctx, `SELECT coalesce(phone_hmac, '') FROM accounts WHERE id = $1`, acct).Scan(&stored); err != nil {
+		return internal(err)
+	}
+	for i, x := range hs {
+		if subtle.ConstantTimeCompare(stored, x) != 1 {
+			continue
+		}
+		if i > 0 {
+			if _, err := s.db.Exec(ctx, `UPDATE accounts SET phone_hmac = $2, phone_pepper = $3 WHERE id = $1`,
+				acct, h, s.pepper); err != nil {
+				return internal(err)
+			}
+		}
+		return nil
+	}
+	return cerr(connect.CodePermissionDenied, "phone_mismatch")
+}
+
+// ConfirmNumber: the app's own number after an update, so its account moves to the current
+// pepper; a discovery listing is made again under the new keys.
+func (s *server) ConfirmNumber(ctx context.Context, req *connect.Request[siegelv1.ConfirmNumberRequest]) (*connect.Response[siegelv1.ConfirmNumberResponse], error) {
+	acct := account(ctx)
+	phone := req.Msg.PhoneE164
+	if !e164.MatchString(phone) {
+		return nil, cerr(connect.CodeInvalidArgument, "phone_invalid")
+	}
+	if err := s.confirmNumber(ctx, acct, phone); err != nil {
+		return nil, err
+	}
+	var listed bool
+	if err := s.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM discovery WHERE account_id = $1)`, acct).Scan(&listed); err != nil {
+		return nil, internal(err)
+	}
+	if listed {
+		m, err := s.disc.scalar(ctx, "master")
+		if err != nil {
+			return nil, internal(err)
+		}
+		y := ristretto255.NewElement().ScalarMult(m, discPoint(phone))
+		if _, err := s.db.Exec(ctx, `UPDATE discovery SET y = $2 WHERE account_id = $1`, acct, y.Bytes()); err != nil {
+			return nil, internal(err)
+		}
+	}
+	return connect.NewResponse(&siegelv1.ConfirmNumberResponse{}), nil
 }

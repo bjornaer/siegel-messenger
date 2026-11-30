@@ -167,11 +167,18 @@ func (s *server) ban(ctx context.Context, acct [16]byte, until *time.Time, a act
 	})
 }
 
-// banned: may this number register? (RequestOtp, Verify, ChangeNumber)
-func (s *server) banned(ctx context.Context, phoneHmac []byte) (bool, error) {
+// banned: may this number register? (RequestOtp, Verify, ChangeNumber) `hs` from numberHashes;
+// a ban stored under the old pepper moves to the current one.
+func (s *server) banned(ctx context.Context, hs [][]byte) (bool, error) {
+	if len(hs) > 1 {
+		if _, err := s.db.Exec(ctx, `UPDATE banned_numbers SET phone_hmac = $1 WHERE phone_hmac = $2
+			AND NOT EXISTS (SELECT 1 FROM banned_numbers WHERE phone_hmac = $1)`, hs[0], hs[1]); err != nil {
+			return false, err
+		}
+	}
 	var b bool
-	err := s.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM banned_numbers WHERE phone_hmac = $1 AND (until IS NULL OR until > now()))`,
-		phoneHmac).Scan(&b)
+	err := s.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM banned_numbers WHERE phone_hmac = ANY($1) AND (until IS NULL OR until > now()))`,
+		hs).Scan(&b)
 	return b, err
 }
 

@@ -50,6 +50,10 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:-siegel} # separate var: base64 passwords contain "/" and "+", which break URLs
       SIEGEL_BAO_ADDR: ${SIEGEL_BAO_ADDR:-http://openbao:8200}
       SIEGEL_BAO_TOKEN: ${SIEGEL_BAO_TOKEN:-dev-root}
+      # Replacing OpenBao (docs/deploy.md): the second one, and which one signs (old, then new).
+      SIEGEL_BAO2_ADDR: ${SIEGEL_BAO2_ADDR:-}
+      SIEGEL_BAO2_TOKEN: ${SIEGEL_BAO2_TOKEN:-}
+      SIEGEL_AS_SIGNER: ${SIEGEL_AS_SIGNER:-old}
       SIEGEL_GATEWAYAPI_TOKEN: ${SIEGEL_GATEWAYAPI_TOKEN:-}
       SIEGEL_GATEWAYAPI_URL: ${SIEGEL_GATEWAYAPI_URL:-https://messaging.gatewayapi.eu/mobile/single}
       SIEGEL_SEVEN_API_KEY: ${SIEGEL_SEVEN_API_KEY:-}
