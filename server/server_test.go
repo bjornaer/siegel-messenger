@@ -432,6 +432,7 @@ func TestPublicPages(t *testing.T) { // CMP-07
 		"X-Frame-Options":           "DENY",
 		"X-Content-Type-Options":    "nosniff",
 		"Referrer-Policy":           "no-referrer",
+		"Permissions-Policy":        "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 		"Content-Security-Policy":   "default-src 'none'; style-src 'unsafe-inline'",
 	} {
 		if got := res.Header.Get(k); got != v {
