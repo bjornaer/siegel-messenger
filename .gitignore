@@ -10,6 +10,7 @@ siegel-backup.key
 siegel-reports.key
 *.age.key
 openbao-*.key
+openbao-README.txt
 backups/
 
 # Rust build output
