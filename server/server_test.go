@@ -424,8 +424,27 @@ func TestPublicPages(t *testing.T) { // CMP-07
 			t.Fatalf("%s: %d", path, res.StatusCode)
 		}
 	}
+	// Every response: HTTPS only, never framed; a page keeps its own (narrower) policy.
+	res, _ := http.Get(e.url + "/privacy")
+	res.Body.Close()
+	for k, v := range map[string]string{
+		"Strict-Transport-Security": "max-age=31536000",
+		"X-Frame-Options":           "DENY",
+		"X-Content-Type-Options":    "nosniff",
+		"Referrer-Policy":           "no-referrer",
+		"Content-Security-Policy":   "default-src 'none'; style-src 'unsafe-inline'",
+	} {
+		if got := res.Header.Get(k); got != v {
+			t.Fatalf("%s: %q", k, got)
+		}
+	}
+	res, _ = http.Get(e.url + "/v1/push/vapid")
+	res.Body.Close()
+	if res.Header.Get("Content-Security-Policy") != "default-src 'none'; frame-ancestors 'none'" {
+		t.Fatal("the API's own policy")
+	}
 	e.s.cfg.contactEmail = "privacy@example.org"
-	res, _ := http.Get(e.url + "/delete-account")
+	res, _ = http.Get(e.url + "/delete-account")
 	b, _ := io.ReadAll(res.Body)
 	if !strings.Contains(string(b), "mailto:privacy@example.org") {
 		t.Fatal("contact email not shown")

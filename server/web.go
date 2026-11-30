@@ -67,7 +67,7 @@ func (s *server) webSite() http.Handler {
 		h.Set("Strict-Transport-Security", "max-age=31536000")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
-		h.Set("Permissions-Policy", "camera=(), microphone=(self), geolocation=(), payment=(), usb=()") // voice notes
+		h.Set("Permissions-Policy", "camera=(), microphone=(self), geolocation=(self), payment=(), usb=()") // voice notes, sharing where you are
 		// Always ask: a new release is picked up on the next load, never a stale mix of files.
 		h.Set("Cache-Control", "no-cache")
 		p := path.Clean("/" + r.URL.Path)

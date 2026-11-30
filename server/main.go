@@ -314,7 +314,7 @@ func main() {
 		HostPolicy: autocert.HostWhitelist(hosts(cfg)...),
 		Cache:      autocert.DirCache(cfg.certDir),
 	}
-	acme := &http.Server{Addr: ":8080", Handler: m.HTTPHandler(nil), ReadHeaderTimeout: 10 * time.Second, ErrorLog: httpErrorLog}
+	acme := &http.Server{Addr: ":8080", Handler: m.HTTPHandler(http.HandlerFunc(toHTTPS)), ReadHeaderTimeout: 10 * time.Second, ErrorLog: httpErrorLog}
 	go func() { fatal("acme listener stopped", "err", acme.ListenAndServe()) }()
 	srv.Addr = ":8443"
 	srv.TLSConfig = m.TLSConfig()
@@ -358,7 +358,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /u/{username}", s.contactPage)
 	mux.HandleFunc("GET /g/{id}", s.page("g")) // GRP-16: the server can't tell which group
 	mux.HandleFunc("GET /.well-known/assetlinks.json", s.assetLinks)
-	api := s.cors(mux)
+	api := secure(s.cors(mux))
 	host := s.webHost()
 	if host == "" || s.cfg.webDir == "" {
 		return api
@@ -373,6 +373,20 @@ func (s *server) routes() http.Handler {
 	})
 }
 
+// secure sets the headers every API response gets: HTTPS only from now on, never framed,
+// nothing loaded or referred. Pages set their own Content-Security-Policy over this one.
+func secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Strict-Transport-Security", "max-age=31536000")
+		h.Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		next.ServeHTTP(w, r)
+	})
+}
+
 // hosts are the names the certificate manager may get certificates for.
 func hosts(cfg config) []string {
 	h := []string{cfg.domain}
@@ -380,6 +394,15 @@ func hosts(cfg config) []string {
 		h = append(h, web)
 	}
 	return h
+}
+
+// toHTTPS: plain HTTP is moved for good (301), not just for now as autocert's own redirect does.
+func toHTTPS(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		http.Error(w, "use https", http.StatusBadRequest)
+		return
+	}
+	http.Redirect(w, r, "https://"+stripPort(r.Host)+r.URL.RequestURI(), http.StatusMovedPermanently)
 }
 
 func stripPort(h string) string {
