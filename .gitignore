@@ -9,6 +9,7 @@ implementation-status.json
 siegel-backup.key
 siegel-reports.key
 *.age.key
+openbao-*.key
 backups/
 
 # Rust build output

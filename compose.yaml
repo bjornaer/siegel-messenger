@@ -123,6 +123,16 @@ services:
       - ./scripts/bao-setup.sh:/bao-setup.sh:ro
       - baodata:/openbao/file
 
+  bao2: # replaces bao, whose unseal key was lost: keys move over while bao still answers (docs/deploy.md)
+    image: openbao/openbao:2.4.1
+    profiles: [bao]
+    restart: unless-stopped
+    command: server -config=/openbao/config/bao.hcl
+    volumes:
+      - ./infra/openbao/bao.hcl:/openbao/config/bao.hcl:ro
+      - ./scripts/bao-setup.sh:/bao-setup.sh:ro
+      - bao2data:/openbao/file
+
   postgres-backup:
     image: postgres:18.0-alpine
     restart: unless-stopped
@@ -190,3 +200,4 @@ volumes:
   s3data:
   certs:
   baodata:
+  bao2data:
