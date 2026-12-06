@@ -61,6 +61,9 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo clippy -p core-api --features fuzzing -- -D warnings # the hooks core/fuzz uses (SEC-08)
+      # The fuzz targets sit outside the workspace: without this a change to the core can break
+      # them unnoticed until the nightly fuzz run (it did, 2026-12-01..06).
+      - run: cargo check --manifest-path fuzz/Cargo.toml --bins
       # ponytail: e2e test (core-api/tests/e2e.rs) skips here; run it against the compose stack once CI starts one.
       - run: cargo test
       - name: licences and advisories (SEC-07, D15)

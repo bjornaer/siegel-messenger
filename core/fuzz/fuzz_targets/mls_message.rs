@@ -23,7 +23,7 @@ fn device(as_key: &IdentityKey, n: u8) -> Mls<OpenMlsRustCrypto> {
     let account = [n; 16];
     let sig = as_key.sign(&[b"siegel-as-v1".as_slice(), &account, &id.public()].concat());
     let cred = DeviceCredential::issue(&id, account, [n + 100; 16], signer.public(), sig);
-    Mls::load(provider, signer.public(), &cred, as_key.public()).unwrap()
+    Mls::load(provider, signer.public(), &cred, vec![as_key.public()]).unwrap()
 }
 
 fn world() -> &'static Mutex<World> {
