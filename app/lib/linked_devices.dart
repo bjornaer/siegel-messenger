@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'l10n/app_localizations.dart';
-import 'onboarding.dart' show showError;
+import 'onboarding.dart' show showError, toast;
 import 'safety.dart' show ScanScreen;
 import 'src/rust/api/core.dart';
 import 'themes.dart';
@@ -61,7 +61,7 @@ class _LinkedDevicesScreenState extends State<LinkedDevicesScreen> {
     setState(() => _busy = true);
     try {
       await widget.core.linkDevice(qr: code);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.deviceLinked(name))));
+      if (mounted) toast(context, t.deviceLinked(name));
     } on CoreError catch (e) {
       if (mounted) showError(context, e);
     } finally {

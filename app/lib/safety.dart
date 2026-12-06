@@ -7,6 +7,7 @@ import 'links.dart' show SharpQr;
 import 'l10n/app_localizations.dart';
 import 'src/rust/api/core.dart';
 import 'themes.dart';
+import 'onboarding.dart' show toast;
 
 /// CRY-12: the chat's safety number as digits and as a QR code; scanning theirs verifies.
 class SafetyNumberScreen extends StatefulWidget {
@@ -26,8 +27,7 @@ class _SafetyNumberScreenState extends State<SafetyNumberScreen> {
     if (scanned == null || !mounted) return;
     final ok = widget.core.verifySafetyNumber(groupId: widget.groupId, scanned: scanned);
     setState(() {});
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(ok ? t.verifiedDone : t.verifyMismatch(widget.name))));
+    toast(context, ok ? t.verifiedDone : t.verifyMismatch(widget.name));
   }
 
   @override

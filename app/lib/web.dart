@@ -10,7 +10,7 @@ import 'browser.dart' if (dart.library.js_interop) 'browser_web.dart' as browser
 import 'l10n/app_localizations.dart';
 import 'links.dart' show SharpQr, serverUrl;
 import 'main.dart' show SiegelApp;
-import 'onboarding.dart' show showError;
+import 'onboarding.dart' show showError, toast;
 import 'src/rust/api/core.dart';
 import 'themes.dart';
 
@@ -351,7 +351,7 @@ class _WebPushTileState extends State<WebPushTile> {
       if (on) {
         final sub = await browser.pushSubscribe(serverUrl);
         if (sub == null) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.webNotificationsBlocked)));
+          if (mounted) toast(context, t.webNotificationsBlocked);
         } else {
           await widget.core.setPushToken(pushToken: sub);
         }

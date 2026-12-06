@@ -2046,6 +2046,12 @@ abstract class AppLocalizations {
   /// **'Emoji'**
   String get emoji;
 
+  /// No description provided for @keyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard'**
+  String get keyboard;
+
   /// No description provided for @myStickers.
   ///
   /// In en, this message translates to:

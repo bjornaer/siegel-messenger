@@ -1,4 +1,5 @@
 import 'links.dart' show isAndroid;
+import 'onboarding.dart' show toast;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -155,7 +156,7 @@ class _AppLockSettingsState extends State<AppLockSettings> {
   Future<void> _toggleLock(bool on) async {
     final t = AppLocalizations.of(context)!;
     if (on && !await authenticate(t.unlockReason)) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.errNoDeviceLock)));
+      if (mounted) toast(context, t.errNoDeviceLock);
       return;
     }
     setState(() => core.setSetting(key: 'app_lock', value: on ? '$defaultLockTimeout' : ''));

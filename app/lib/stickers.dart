@@ -15,31 +15,16 @@ import 'package:image_picker/image_picker.dart';
 
 import 'l10n/app_localizations.dart';
 import 'links.dart' show appChannel, isAndroid;
-import 'onboarding.dart' show showError;
+import 'onboarding.dart' show showError, toast;
 import 'src/rust/api/core.dart';
 import 'sticker_editor.dart';
 
 /// A sticker ready to send.
 typedef StickerPick = ({Uint8List data, String mime});
 
-/// The sticker sheet: emoji (typed into [text], the composer), the built-in Siegel pack, my
-/// stickers, GIFs (GIPHY), and imported packs. Returns the sticker or GIF ('image/gif') to
-/// send, or null.
-Future<StickerPick?> pickSticker(BuildContext context, Core core, TextEditingController text) =>
-    showModalBottomSheet<StickerPick>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom), // the GIF search's keyboard
-          child: SizedBox(
-            height: 420,
-            child: _StickerSheet(core: core, text: text),
-          ),
-        ),
-      ),
-    );
-
+/// The sticker panel, in place of the keyboard under the composer: emoji (typed into [text],
+/// the composer), the built-in Siegel pack, my stickers, GIFs (GIPHY), and imported packs.
+/// [onPick] gets a sticker or GIF ('image/gif') to send; the panel stays open.
 /// The emoji picker's look, for the sheet and for reactions. Recent picks aren't remembered:
 /// the picker would keep them outside the encrypted database.
 Config emojiConfig(BuildContext context, {bool backspace = false}) {
@@ -68,16 +53,17 @@ Config emojiConfig(BuildContext context, {bool backspace = false}) {
 
 const _usesKey = 'sticker_uses';
 
-class _StickerSheet extends StatefulWidget {
-  const _StickerSheet({required this.core, required this.text});
+class StickerPanel extends StatefulWidget {
+  const StickerPanel({super.key, required this.core, required this.text, required this.onPick});
   final Core core;
+  final ValueChanged<StickerPick> onPick;
   final TextEditingController text;
 
   @override
-  State<_StickerSheet> createState() => _StickerSheetState();
+  State<StickerPanel> createState() => _StickerPanelState();
 }
 
-class _StickerSheetState extends State<_StickerSheet> {
+class _StickerPanelState extends State<StickerPanel> {
   Core get core => widget.core;
 
   Future<void> _run(Future<void> Function() f) async {
@@ -148,7 +134,7 @@ class _StickerSheetState extends State<_StickerSheet> {
       }
       final added = importStickerFiles(core, files);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.stickersAdded(added))));
+        toast(context, t.stickersAdded(added));
       }
     } finally {
       unawaited(FilePicker.clearTemporaryFiles()); // the picker's plaintext copies in our cache
@@ -161,7 +147,7 @@ class _StickerSheetState extends State<_StickerSheet> {
     final found = await appChannel.invokeListMethod<List<Object?>>('whatsappStickers');
     if (found == null || !mounted) return; // backed out
     if (found.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.noWhatsAppStickers)));
+      toast(context, t.noWhatsAppStickers);
       return;
     }
     final files = [for (final f in found) (f[0] as String, f[1] as Uint8List)];
@@ -169,7 +155,7 @@ class _StickerSheetState extends State<_StickerSheet> {
         .push<List<(String, Uint8List)>>(MaterialPageRoute(builder: (_) => WhatsAppStickers(files: files)));
     if (chosen == null || chosen.isEmpty || !mounted) return;
     final added = importStickerFiles(core, chosen);
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.stickersAdded(added))));
+    if (mounted) toast(context, t.stickersAdded(added));
   });
 
   @override
@@ -210,7 +196,7 @@ class _StickerSheetState extends State<_StickerSheet> {
                           child: CustomPaint(painter: SiegelSticker(id)),
                           onTap: () async {
                             final png = await renderSiegelSticker(id);
-                            if (context.mounted) Navigator.pop(context, (data: png, mime: 'image/png'));
+                            widget.onPick((data: png, mime: 'image/png'));
                           },
                         ),
                     ]),
@@ -219,7 +205,7 @@ class _StickerSheetState extends State<_StickerSheet> {
                 mine.isEmpty && top.isEmpty
                     ? Center(child: Text(t.noStickers, textAlign: TextAlign.center))
                     : _stored(mine, '', mostUsed: top.take(15).toList()),
-                _Gifs(core: core),
+                _Gifs(core: core, onPick: widget.onPick),
                 for (final p in packs) _stored(all.where((s) => s.pack == p).toList(), p),
               ],
             ),
@@ -274,7 +260,7 @@ class _StickerSheetState extends State<_StickerSheet> {
     final uses = _uses();
     uses[s.id] = (uses[s.id] ?? 0) + 1;
     core.setSetting(key: _usesKey, value: jsonEncode(uses));
-    Navigator.pop(context, (data: d, mime: s.mimeType));
+    widget.onPick((data: d, mime: s.mimeType));
   }
 
   List<Widget> _cells(List<StickerView> list) {
@@ -344,8 +330,9 @@ class _StickerSheetState extends State<_StickerSheet> {
 /// GIPHY search, trending until something is typed. Everything goes through our server
 /// (server/gifs.go); the chosen GIF is then sent like a photo.
 class _Gifs extends StatefulWidget {
-  const _Gifs({required this.core});
+  const _Gifs({required this.core, required this.onPick});
   final Core core;
+  final ValueChanged<StickerPick> onPick;
 
   @override
   State<_Gifs> createState() => _GifsState();
@@ -405,7 +392,8 @@ class _GifsState extends State<_Gifs> {
     setState(() => _sending = true);
     try {
       final gif = await widget.core.gif(id: id, full: true);
-      if (mounted) Navigator.pop(context, (data: gif, mime: 'image/gif'));
+      widget.onPick((data: gif, mime: 'image/gif'));
+      if (mounted) setState(() => _sending = false);
     } on CoreError catch (e) {
       if (mounted) {
         setState(() => _sending = false);

@@ -1166,6 +1166,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emoji => 'Emojis';
 
   @override
+  String get keyboard => 'Tastatur';
+
+  @override
   String get myStickers => 'Meine';
 
   @override

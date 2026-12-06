@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import 'l10n/app_localizations.dart';
-import 'onboarding.dart' show showError;
+import 'onboarding.dart' show showError, toast;
 import 'src/rust/api/core.dart';
 import 'themes.dart';
 
@@ -124,7 +124,7 @@ class _ServerDataScreenState extends State<ServerDataScreen> {
                   label: Text(t.skCopyJson),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: serverDataJson(d)));
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.copied)));
+                    toast(context, t.copied);
                   },
                 ),
               ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 
@@ -70,7 +71,81 @@ void showError(BuildContext context, CoreError e) {
     'network' => t.errNetwork,
     _ => t.errGeneric,
   };
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  toast(context, msg);
+}
+
+OverlayEntry? _toast;
+
+/// A short message at the top of the screen, clear of the composer and the bottom buttons. It
+/// takes no taps (nothing waits for it to go) and goes by itself; screen readers hear it.
+void toast(BuildContext context, String text) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  unawaited(SemanticsService.sendAnnouncement(View.of(context), text, Directionality.of(context)));
+  _toast?.remove();
+  late final OverlayEntry entry;
+  entry = _toast = OverlayEntry(
+    builder: (_) => _Toast(text, () {
+      if (_toast != entry) return;
+      entry.remove();
+      _toast = null;
+    }),
+  );
+  overlay.insert(entry);
+}
+
+class _Toast extends StatefulWidget {
+  const _Toast(this.text, this.done);
+  final String text;
+  final VoidCallback done;
+
+  @override
+  State<_Toast> createState() => _ToastState();
+}
+
+class _ToastState extends State<_Toast> {
+  late final _timer = Timer(const Duration(milliseconds: 3500), widget.done);
+
+  @override
+  void initState() {
+    super.initState();
+    _timer; // starts it
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = widget.text;
+    final colors = Theme.of(context).colorScheme;
+    return Positioned(
+      top: MediaQuery.paddingOf(context).top + 8,
+      left: 16,
+      right: 16,
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 200),
+            builder: (_, v, child) => Opacity(opacity: v, child: child),
+            child: Material(
+              color: colors.inverseSurface,
+              elevation: 6,
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Text(text, style: TextStyle(color: colors.onInverseSurface)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 enum _Step { welcome, phone, code, pin, profile, lock }
@@ -190,7 +265,7 @@ class _OnboardingState extends State<Onboarding> {
           : () => _run(() async {
               await _sendCode();
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.codeResent)));
+                toast(context, t.codeResent);
               }
             }),
       child: Text(waiting ? t.resendIn(mmss) : t.resendCode),

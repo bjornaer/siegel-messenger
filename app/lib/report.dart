@@ -5,7 +5,7 @@ import 'chats.dart' show chatTitle;
 import 'groups.dart' show memberName;
 import 'l10n/app_localizations.dart';
 import 'media.dart' show messageText;
-import 'onboarding.dart' show showError;
+import 'onboarding.dart' show showError, toast;
 import 'src/rust/api/core.dart';
 import 'themes.dart';
 
@@ -82,7 +82,7 @@ class _ReportScreenState extends State<ReportScreen> {
         block: _block && !widget.chat.isGroup,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.reportSent)));
+      toast(context, t.reportSent);
       Navigator.of(context).pop(true);
     } on CoreError catch (e) {
       if (mounted) showError(context, e);

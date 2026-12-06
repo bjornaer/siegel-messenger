@@ -1498,6 +1498,47 @@ void main() {
     }
     await t.pumpAndSettle();
     expect(find.text('1 / 3'), findsOneWidget);
+
+    // Double-tap zooms in; zoomed, a sideways drag pans the photo instead of turning the page.
+    final viewer = find.byType(InteractiveViewer).first;
+    await t.tap(viewer);
+    await t.pump(const Duration(milliseconds: 50));
+    await t.tap(viewer);
+    await t.pumpAndSettle();
+    expect(t.widget<InteractiveViewer>(viewer).transformationController!.value.getMaxScaleOnAxis(), 2.5);
+    await t.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await t.pumpAndSettle();
+    expect(find.text('1 / 3'), findsOneWidget, reason: 'zoomed: no page turn');
+    await t.tap(viewer);
+    await t.pump(const Duration(milliseconds: 50));
+    await t.tap(viewer);
+    await t.pumpAndSettle();
+    expect(t.widget<InteractiveViewer>(viewer).transformationController!.value.getMaxScaleOnAxis(), 1);
+  });
+
+  testWidgets('a short message shows at the top, takes no taps, and goes by itself', (t) async {
+    var tapped = 0;
+    await t.pumpWidget(
+      wrap(
+        Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(onPressed: () => toast(context, 'Saved'), child: const Text('save')),
+                TextButton(onPressed: () => tapped++, child: const Text('top')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tapText(t, 'save');
+    expect(find.text('Saved'), findsOneWidget);
+    expect(t.getTopLeft(find.text('Saved')).dy, lessThan(100), reason: 'at the top, clear of the composer');
+    await t.pump(const Duration(seconds: 4));
+    await t.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
   });
 
   testWidgets('a profile or group picture opens full screen; our own from its menu', (t) async {
@@ -2713,26 +2754,28 @@ void main() {
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
 
-    // With stickers of their own, Mine opens first; what they send most goes on top.
+    // With stickers of their own, Mine opens first; what they send most goes on top. The panel
+    // takes the keyboard's place, under the composer, and stays open after a send.
     await t.tap(find.byTooltip('Stickers'));
     await t.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget, reason: 'the composer stays');
     expect(find.text('Most used'), findsNothing);
-    Finder inSheet(Finder f) => find.descendant(of: find.byType(BottomSheet), matching: f);
-    await t.tap(inSheet(find.bySemanticsLabel('Sticker')).first);
+    Finder inPanel(Finder f) => find.descendant(of: find.byType(StickerPanel), matching: f);
+    await t.tap(inPanel(find.bySemanticsLabel('Sticker')).first);
     await t.pumpAndSettle();
     expect(core.calls, contains('sendSticker'));
-    await t.pump(const Duration(seconds: 5)); // the snackbar covers the composer
+    expect(find.byType(StickerPanel), findsOneWidget, reason: 'still open');
+    await t.tap(find.byTooltip('Keyboard')); // closed, keyboard back
     await t.pumpAndSettle();
+    expect(find.byType(StickerPanel), findsNothing);
     await t.tap(find.byTooltip('Stickers'));
     await t.pumpAndSettle();
     expect(find.text('Most used'), findsOneWidget);
-    expect(inSheet(find.bySemanticsLabel('Sticker')), findsNWidgets(2), reason: 'in Most used and in Mine');
-    Navigator.of(t.element(find.text('Most used'))).pop();
+    expect(inPanel(find.bySemanticsLabel('Sticker')), findsOneWidget, reason: 'in Most used');
+    await t.pump(const Duration(seconds: 5)); // the message at the top goes
     await t.pumpAndSettle();
 
     core.calls.clear();
-    await t.tap(find.byTooltip('Stickers'));
-    await t.pumpAndSettle();
     await t.tap(find.text('Siegel'));
     await t.pumpAndSettle();
     await t.runAsync(() async {
@@ -3060,15 +3103,15 @@ void main() {
     StickerPick? picked;
     await t.pumpWidget(
       wrap(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => picked = await pickSticker(context, core, text),
-            child: const Text('open'),
+        Scaffold(
+          body: SizedBox(
+            height: 420,
+            child: StickerPanel(core: core, text: text, onPick: (p) => picked = p),
           ),
         ),
       ),
     );
-    await tapText(t, 'open');
+    await t.pumpAndSettle();
     expect(find.byType(EmojiPicker), findsOneWidget, reason: 'emoji first, with no stickers yet');
     expect(find.text('Import'), findsNothing);
     await tapText(t, 'Siegel');

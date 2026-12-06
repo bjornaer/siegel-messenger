@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'browser.dart' if (dart.library.js_interop) 'browser_web.dart' as browser;
+import 'onboarding.dart' show toast;
 import 'l10n/app_localizations.dart';
 import 'src/rust/api/core.dart';
 
@@ -78,7 +79,7 @@ void showLinkDialog(BuildContext context, String title, String link, String help
           onPressed: () {
             Clipboard.setData(ClipboardData(text: link));
             Navigator.pop(d);
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.copied)));
+            toast(context, t.copied);
           },
           child: Text(t.copy),
         ),

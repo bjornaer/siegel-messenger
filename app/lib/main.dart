@@ -123,10 +123,9 @@ class _SiegelAppState extends State<SiegelApp> {
       for (final f in files.cast<List<Object?>>()) (f[0] as String, f[1] as Uint8List),
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _navigator.currentContext;
+      final ctx = _navigator.currentState?.overlay?.context;
       if (ctx == null || !ctx.mounted) return;
-      ScaffoldMessenger.maybeOf(ctx)
-          ?.showSnackBar(SnackBar(content: Text(AppLocalizations.of(ctx)!.stickersAdded(added))));
+      toast(ctx, AppLocalizations.of(ctx)!.stickersAdded(added));
     });
   }
 
@@ -172,10 +171,9 @@ class _SiegelAppState extends State<SiegelApp> {
       },
       // M7: suspended or username removed; the home below shows which.
       onReportsReviewed: (n) {
-        final ctx = _navigator.currentContext;
+        final ctx = _navigator.currentState?.overlay?.context;
         if (n <= 0 || ctx == null || !ctx.mounted) return;
-        ScaffoldMessenger.maybeOf(ctx)
-            ?.showSnackBar(SnackBar(content: Text(AppLocalizations.of(ctx)!.reportsReviewed(n))));
+        toast(ctx, AppLocalizations.of(ctx)!.reportsReviewed(n));
       },
       onEnforcement: () {
         _navigator.currentState?.popUntil((r) => r.isFirst);

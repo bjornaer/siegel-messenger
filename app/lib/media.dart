@@ -22,7 +22,7 @@ import 'format.dart' show asInt;
 import 'links.dart' show appChannel, isAndroid;
 import 'location.dart';
 import 'l10n/app_localizations.dart';
-import 'onboarding.dart' show showError;
+import 'onboarding.dart' show showError, toast;
 import 'src/rust/api/core.dart';
 
 /// What stands in for a message in the chat list, quotes and notifications.
@@ -41,6 +41,17 @@ String messageText(AppLocalizations t, MessageView m) {
     AttachmentKind.video => '🎥 ${t.video} (${formatDuration(a.durationMs)})',
     AttachmentKind.file => '📄 ${a.fileName}',
   };
+}
+
+/// Android: the screen stays on (recording, a playing video): a lock would cut it off. The
+/// browser keeps it on by itself while a video plays.
+Future<void> keepScreenOn(bool on) async {
+  if (!isAndroid) return;
+  try {
+    await const MethodChannel('siegel/window').invokeMethod<void>('keepOn', on);
+  } on PlatformException {
+    // it goes on regardless
+  }
 }
 
 String formatDuration(int ms) {
@@ -77,23 +88,13 @@ class VoiceRecorder {
   /// The microphone is recording (start can take a moment).
   bool get live => _watch.isRunning;
 
-  /// The screen stays on while recording: a lock would cut a long voice note off.
-  static Future<void> _keepOn(bool on) async {
-    if (!isAndroid) return;
-    try {
-      await const MethodChannel('siegel/window').invokeMethod<void>('keepOn', on);
-    } on PlatformException {
-      // the recording goes on regardless
-    }
-  }
-
   /// What the recording is: AAC in M4A, or in a browser without AAC recording, Opus in WebM.
   String mime = 'audio/mp4';
 
   /// False when the microphone permission was refused.
   Future<bool> start() async {
     if (!await _rec.hasPermission()) return false;
-    unawaited(_keepOn(true));
+    unawaited(keepScreenOn(true));
     if (kIsWeb) {
       // The browser keeps it in memory; stop() hands back a blob: URL (M8 part 6).
       final aac = await _rec.isEncoderSupported(AudioEncoder.aacLc);
@@ -116,7 +117,7 @@ class VoiceRecorder {
   /// Ends the recording; null (and its file deleted) when [keep] is false.
   Future<Recording?> stop({bool keep = true}) async {
     _watch.stop();
-    unawaited(_keepOn(false));
+    unawaited(keepScreenOn(false));
     await _sub?.cancel();
     final path = await _rec.stop();
     if (path == null) return null;
@@ -143,7 +144,7 @@ class VoiceRecorder {
   }
 
   void dispose() {
-    unawaited(_keepOn(false));
+    unawaited(keepScreenOn(false));
     unawaited(_rec.dispose());
   }
 }
@@ -677,7 +678,7 @@ Future<void> saveToGallery(BuildContext context, Core core, MessageView m, Uint8
       return;
     }
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.savedToGallery)));
+      toast(context, AppLocalizations.of(context)!.savedToGallery);
     }
   } on PlatformException {
     if (context.mounted) showError(context, const CoreError(code: 'storage'));
@@ -820,7 +821,6 @@ class _StickerMessageState extends State<StickerMessage> with _Fetch {
   /// Tap a sticker to see it big and keep it, as in WhatsApp.
   void _preview(BuildContext context, Uint8List d) {
     final t = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
     showModalBottomSheet<void>(
       context: context,
       builder: (s) => SafeArea(
@@ -838,7 +838,7 @@ class _StickerMessageState extends State<StickerMessage> with _Fetch {
                   Navigator.pop(s);
                   try {
                     widget.core.addSticker(data: d, mimeType: widget.message.attachment!.mimeType, pack: '');
-                    messenger.showSnackBar(SnackBar(content: Text(t.stickerAdded)));
+                    if (context.mounted) toast(context, t.stickerAdded);
                   } on CoreError catch (e) {
                     if (context.mounted) showError(context, e);
                   }
@@ -950,6 +950,7 @@ class _PhotoScreenState extends State<PhotoScreen> {
   late final PageController _pages;
   late int _at;
   bool _zoomed = false;
+  int _fingers = 0; // two or more: a pinch, which the swiping mustn't take
 
   @override
   void initState() {
@@ -987,23 +988,30 @@ class _PhotoScreenState extends State<PhotoScreen> {
           ),
         ],
       ),
-      body: PageView.builder(
-        controller: _pages,
-        physics: _zoomed ? const NeverScrollableScrollPhysics() : null, // a zoomed photo pans instead
-        itemCount: _photos.length,
-        onPageChanged: (i) => setState(() => _at = i),
-        itemBuilder: (_, i) => _Photo(
-          key: ValueKey(base64Encode(_photos[i].messageId)),
-          core: widget.core,
-          message: _photos[i],
-          onZoom: (z) => setState(() => _zoomed = z),
+      body: Listener(
+        onPointerDown: (_) => setState(() => _fingers++),
+        onPointerUp: (_) => setState(() => _fingers = max(0, _fingers - 1)),
+        onPointerCancel: (_) => setState(() => _fingers = max(0, _fingers - 1)),
+        child: PageView.builder(
+          controller: _pages,
+          // A zoomed photo pans instead; a pinch zooms.
+          physics: _zoomed || _fingers > 1 ? const NeverScrollableScrollPhysics() : null,
+          itemCount: _photos.length,
+          onPageChanged: (i) => setState(() => _at = i),
+          itemBuilder: (_, i) => _Photo(
+            key: ValueKey(base64Encode(_photos[i].messageId)),
+            core: widget.core,
+            message: _photos[i],
+            onZoom: (z) => setState(() => _zoomed = z),
+          ),
         ),
       ),
     );
   }
 }
 
-/// One photo of [PhotoScreen]: downloaded when swiped to, its preview meanwhile; pinch to zoom.
+/// One photo of [PhotoScreen]: downloaded when swiped to, its preview meanwhile; pinch or
+/// double-tap to zoom.
 class _Photo extends StatefulWidget {
   const _Photo({super.key, required this.core, required this.message, required this.onZoom});
   final Core core;
@@ -1017,6 +1025,15 @@ class _Photo extends StatefulWidget {
 class _PhotoState extends State<_Photo> with _Fetch {
   final _zoom = TransformationController();
   bool _zoomed = false;
+  Offset _tap = Offset.zero;
+
+  /// Double-tap: in 2.5× around where it was tapped, or back out.
+  void _toggleZoom() {
+    const s = 2.5;
+    _zoom.value = _zoomed
+        ? Matrix4.identity()
+        : (Matrix4.diagonal3Values(s, s, 1)..setTranslationRaw(-_tap.dx * (s - 1), -_tap.dy * (s - 1), 0));
+  }
 
   @override
   void initState() {
@@ -1043,14 +1060,18 @@ class _PhotoState extends State<_Photo> with _Fetch {
     return Stack(
       fit: StackFit.expand,
       children: [
-        InteractiveViewer(
-          transformationController: _zoom,
-          maxScale: 6,
-          panEnabled: _zoomed, // unzoomed, a sideways drag goes to the next photo
-          child: Center(
-            child: shown.isEmpty
-                ? null
-                : Image.memory(shown, gaplessPlayback: true, semanticLabel: AppLocalizations.of(context)!.photo),
+        GestureDetector(
+          onDoubleTapDown: (d) => _tap = d.localPosition,
+          onDoubleTap: _toggleZoom,
+          child: InteractiveViewer(
+            transformationController: _zoom,
+            maxScale: 6,
+            panEnabled: _zoomed, // unzoomed, a sideways drag goes to the next photo
+            child: Center(
+              child: shown.isEmpty
+                  ? null
+                  : Image.memory(shown, gaplessPlayback: true, semanticLabel: AppLocalizations.of(context)!.photo),
+            ),
           ),
         ),
         if (loading) const Center(child: CircularProgressIndicator()),
@@ -1164,6 +1185,20 @@ class _VideoScreen extends StatefulWidget {
 class _VideoScreenState extends State<_VideoScreen> {
   String? _url; // the browser's blob: URL
   VideoPlayerController? _player;
+  double? _dragMs; // where the slider is while it's dragged; the video seeks when let go
+  bool _awake = false;
+
+  /// The screen stays on only while it plays.
+  void _onPlayer() {
+    final playing = _player?.value.isPlaying ?? false;
+    if (playing != _awake) unawaited(keepScreenOn(_awake = playing));
+  }
+
+  void _seekBy(Duration d) {
+    final p = _player!;
+    final to = p.value.position + d;
+    p.seekTo(to < Duration.zero ? Duration.zero : (to > p.value.duration ? p.value.duration : to));
+  }
 
   @override
   void initState() {
@@ -1178,6 +1213,7 @@ class _VideoScreenState extends State<_VideoScreen> {
       }
       await p.initialize();
       if (!mounted) return p.dispose();
+      p.addListener(_onPlayer);
       setState(() => _player = p);
       await p.play();
     }();
@@ -1186,6 +1222,7 @@ class _VideoScreenState extends State<_VideoScreen> {
   @override
   void dispose() {
     _player?.dispose();
+    if (_awake) unawaited(keepScreenOn(false));
     if (_url != null) browser.revokeUrl(_url!);
     super.dispose();
   }
@@ -1209,18 +1246,74 @@ class _VideoScreenState extends State<_VideoScreen> {
       ),
       body: p == null
           ? const Center(child: CircularProgressIndicator())
-          : GestureDetector(
-              onTap: () => setState(() => p.value.isPlaying ? p.pause() : p.play()),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: AspectRatio(aspectRatio: p.value.aspectRatio, child: VideoPlayer(p)),
+          : ValueListenableBuilder(
+              valueListenable: p,
+              builder: (context, v, _) {
+                final total = v.duration.inMilliseconds.toDouble();
+                final at = (_dragMs ?? v.position.inMilliseconds.toDouble()).clamp(0.0, max(total, 1.0)).toDouble();
+                final ended = total > 0 && v.position >= v.duration && !v.isPlaying;
+                return Column(
+                  children: [
+                    Expanded(
+                      // Tap: play or pause. Double-tap a side: 10 seconds back or on.
+                      child: LayoutBuilder(
+                        builder: (_, box) => GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => v.isPlaying ? p.pause() : p.play(),
+                          onDoubleTapDown: (d) =>
+                              _seekBy(Duration(seconds: d.localPosition.dx < box.maxWidth / 2 ? -10 : 10)),
+                          onDoubleTap: () {},
+                          child: Center(
+                            child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(p)),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  VideoProgressIndicator(p, allowScrubbing: true, padding: const EdgeInsets.all(16)),
-                ],
-              ),
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 16, 8),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              color: Colors.white,
+                              iconSize: 32,
+                              tooltip: v.isPlaying ? t.pause : t.play,
+                              icon: Icon(v.isPlaying ? Icons.pause : (ended ? Icons.replay : Icons.play_arrow)),
+                              onPressed: () async {
+                                if (v.isPlaying) return p.pause();
+                                if (ended) await p.seekTo(Duration.zero);
+                                await p.play();
+                              },
+                            ),
+                            Text(formatDuration(at.round()), style: const TextStyle(color: Colors.white)),
+                            Expanded(
+                              child: SliderTheme(
+                                data: SliderTheme.of(context).copyWith(
+                                  trackHeight: 4,
+                                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
+                                ),
+                                child: Slider(
+                                  value: at,
+                                  max: max(total, 1.0),
+                                  onChangeStart: (x) => setState(() => _dragMs = x),
+                                  onChanged: (x) => setState(() => _dragMs = x),
+                                  onChangeEnd: (x) async {
+                                    await p.seekTo(Duration(milliseconds: x.round()));
+                                    if (mounted) setState(() => _dragMs = null);
+                                  },
+                                ),
+                              ),
+                            ),
+                            Text(formatDuration(total.round()), style: const TextStyle(color: Colors.white)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -1307,7 +1400,7 @@ Future<void> _open(BuildContext context, MessageView m, String path) async {
     await appChannel.invokeMethod<void>('openPath', [path, m.attachment!.mimeType]);
   } on PlatformException {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.noAppToOpen)));
+      toast(context, AppLocalizations.of(context)!.noAppToOpen);
     }
   }
 }
@@ -1423,7 +1516,7 @@ class _ViewOnceMessageState extends State<ViewOnceMessage> {
   Future<void> _open() async {
     final t = AppLocalizations.of(context)!;
     if (kIsWeb || widget.core.isLinkedDevice()) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.viewOnceOnPhone)));
+      toast(context, t.viewOnceOnPhone);
       return;
     }
     setState(() => _busy = true);

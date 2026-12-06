@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'discovery.dart' show phoneRegion;
 import 'phone_field.dart';
 import 'l10n/app_localizations.dart';
-import 'onboarding.dart' show attestationToken, showError;
+import 'onboarding.dart' show attestationToken, showError, toast;
 import 'src/rust/api/core.dart';
 import 'themes.dart';
 
@@ -102,7 +102,7 @@ class _ChangeNumberScreenState extends State<ChangeNumberScreen> {
     await widget.core.changeNumber(phoneE164: _e164!, otp: _code.text.trim(), pin: _pin.text.trim());
     if (!mounted) return;
     final t = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.numberChanged(_e164!))));
+    toast(context, t.numberChanged(_e164!));
     Navigator.of(context).pop();
   });
 

@@ -1157,6 +1157,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emoji => 'Emojis';
 
   @override
+  String get keyboard => 'Teclado';
+
+  @override
   String get myStickers => 'Minhas';
 
   @override

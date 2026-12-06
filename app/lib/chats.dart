@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import 'l10n/app_localizations.dart';
-import 'onboarding.dart' show showError;
+import 'onboarding.dart' show showError, toast;
 import 'avatar.dart';
 import 'browser.dart' if (dart.library.js_interop) 'browser_web.dart' as browser;
 import 'backgrounds.dart';
@@ -336,7 +336,7 @@ Future<void> _chatActions(BuildContext context, Core core, ChatService service, 
     setArchived(core, c.groupId, !archived);
     service.refresh();
     if (!archived && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.archivedHint)));
+      toast(context, t.archivedHint);
     }
   } else if (pick == 'delete' && context.mounted) {
     await deleteChat(context, core, service, c);
@@ -428,7 +428,7 @@ class ShareScreen extends StatelessWidget {
                   final added = importStickerFiles(core, [
                     for (final f in shared.files) (f.name, File(f.path).readAsBytesSync()),
                   ]);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.stickersAdded(added))));
+                  toast(context, t.stickersAdded(added));
                   Navigator.pop(context);
                 },
               ),
@@ -747,7 +747,6 @@ class _NewChatScreenState extends State<NewChatScreen> {
     try {
       final id = await widget.core.startChat(username: name);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).hideCurrentSnackBar(); // an earlier error would cover the composer
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => ChatScreen(core: widget.core, service: widget.service, groupId: id),
@@ -1048,7 +1047,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (ok || !mounted) return;
     _recTimer?.cancel();
     setState(() => _recorder = null);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.micDenied)));
+    toast(context, AppLocalizations.of(context)!.micDenied);
   }
 
   Future<void> _stopRecording({required bool send}) async {
@@ -1382,7 +1381,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     browser.holdPage(true);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.keepTabOpen)));
+      toast(context, AppLocalizations.of(context)!.keepTabOpen);
     }
     final service = widget.service..refresh();
     // A network error: the same piece again, a few times, waiting longer each time.
@@ -1455,7 +1454,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (to == null) return;
     await _run(() => core.forward(messageId: m.messageId, to: to));
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.forwarded)));
+    if (mounted) toast(context, t.forwarded);
   }
 
   Future<void> _send() async {
@@ -1587,13 +1586,25 @@ class _ChatScreenState extends State<ChatScreen> {
     final data = await core.attachmentData(messageId: m.messageId);
     core.addSticker(data: data, mimeType: m.attachment!.mimeType, pack: '');
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.stickerAdded)));
+      toast(context, AppLocalizations.of(context)!.stickerAdded);
     }
   });
 
-  Future<void> _sticker() async {
-    final s = await pickSticker(context, core, _text);
-    if (s == null) return;
+  /// The sticker panel takes the keyboard's place under the composer, which stays usable;
+  /// tapping the text (or the keyboard button) brings the keyboard back.
+  bool _panel = false;
+
+  void _togglePanel() {
+    if (_panel) {
+      setState(() => _panel = false);
+      _focus.requestFocus();
+      return;
+    }
+    _focus.unfocus();
+    setState(() => _panel = true);
+  }
+
+  Future<void> _sendPick(StickerPick s) async {
     if (s.mime == 'image/gif') {
       // A GIF from GIPHY goes as a photo, animated.
       final (w, h) = await sizeOf(s.data);
@@ -1698,7 +1709,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   title: Text(t.copy),
                   onTap: () => act(() {
                     Clipboard.setData(ClipboardData(text: m.text));
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.copied)));
+                    toast(context, t.copied);
                   }),
                 ),
               if (m.outgoing &&
@@ -1876,7 +1887,21 @@ class _ChatScreenState extends State<ChatScreen> {
                         )
                       : c.request
                       ? (c.isGroup ? _inviteBar(t) : _requestBar(t, c))
-                      : _composer(t, c),
+                      : PopScope(
+                          canPop: !_panel, // back closes the panel first
+                          onPopInvokedWithResult: (popped, _) => popped ? null : setState(() => _panel = false),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _composer(t, c),
+                              if (_panel)
+                                SizedBox(
+                                  height: 320,
+                                  child: StickerPanel(core: core, text: _text, onPick: _sendPick),
+                                ),
+                            ],
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -1924,7 +1949,7 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       final n = await core.repairChat(groupId: _group);
       widget.service.refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.chatRepaired(n))));
+      if (mounted) toast(context, t.chatRepaired(n));
     } on CoreError catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -2492,9 +2517,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   IconButton(tooltip: t.attach, icon: const Icon(Icons.attach_file), onPressed: _busy ? null : _attach),
                 if (_editing == null)
                   IconButton(
-                    tooltip: t.stickers,
-                    icon: const Icon(Icons.emoji_emotions_outlined),
-                    onPressed: _busy ? null : _sticker,
+                    tooltip: _panel ? t.keyboard : t.stickers,
+                    icon: Icon(_panel ? Icons.keyboard_outlined : Icons.emoji_emotions_outlined),
+                    onPressed: _busy ? null : _togglePanel,
                   ),
                 Expanded(
                   // Siegel Web: Enter sends, Shift+Enter starts a new line (not while an IME is composing).
@@ -2512,6 +2537,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       maxLines: 5,
                       textCapitalization: TextCapitalization.sentences,
                       onChanged: _onChanged,
+                      onTap: () => _panel ? setState(() => _panel = false) : null,
                       decoration: InputDecoration(
                         hintText: t.messageHint,
                         border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(24))),
