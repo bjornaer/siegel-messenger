@@ -2052,6 +2052,30 @@ abstract class AppLocalizations {
   /// **'Keyboard'**
   String get keyboard;
 
+  /// No description provided for @textSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get textSize;
+
+  /// No description provided for @textSizeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get textSizeDefault;
+
+  /// No description provided for @textSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get textSizeLarge;
+
+  /// No description provided for @textSizeXl.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get textSizeXl;
+
   /// No description provided for @myStickers.
   ///
   /// In en, this message translates to:
@@ -2381,12 +2405,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag text to move it; double-tap to change it.'**
   String get stickerTextHelp;
-
-  /// No description provided for @textSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Text size'**
-  String get textSize;
 
   /// No description provided for @removeText.
   ///

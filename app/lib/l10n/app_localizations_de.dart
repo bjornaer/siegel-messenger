@@ -1169,6 +1169,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get keyboard => 'Tastatur';
 
   @override
+  String get textSize => 'Textgröße';
+
+  @override
+  String get textSizeDefault => 'Standard';
+
+  @override
+  String get textSizeLarge => 'Groß';
+
+  @override
+  String get textSizeXl => 'Sehr groß';
+
+  @override
   String get myStickers => 'Meine';
 
   @override
@@ -1355,9 +1367,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get stickerTextHelp =>
       'Zieh den Text, um ihn zu verschieben; tippe doppelt, um ihn zu ändern.';
-
-  @override
-  String get textSize => 'Textgröße';
 
   @override
   String get removeText => 'Text entfernen';

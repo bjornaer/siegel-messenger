@@ -1160,6 +1160,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keyboard => 'Teclado';
 
   @override
+  String get textSize => 'Tamanho do texto';
+
+  @override
+  String get textSizeDefault => 'Padrão';
+
+  @override
+  String get textSizeLarge => 'Grande';
+
+  @override
+  String get textSizeXl => 'Muito grande';
+
+  @override
   String get myStickers => 'Minhas';
 
   @override
@@ -1345,9 +1357,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get stickerTextHelp =>
       'Arraste o texto para movê-lo; toque duas vezes para alterá-lo.';
-
-  @override
-  String get textSize => 'Tamanho do texto';
 
   @override
   String get removeText => 'Remover texto';

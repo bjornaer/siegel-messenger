@@ -256,6 +256,11 @@ SiegelTheme themeById(String? id) => siegelThemes.firstWhere((t) => t.id == id, 
 /// The chosen theme; the app rebuilds when it changes.
 final themeChoice = ValueNotifier<SiegelTheme>(siegelThemes.first);
 
+/// Text size, for those who need it bigger (setting 'text_size'): how much the phone's own
+/// text size is multiplied by.
+const textSizes = {'': 1.0, 'large': 1.25, 'xl': 1.5};
+final textSize = ValueNotifier<String>('');
+
 /// Settings screen: pick a theme, applied at once.
 class ThemePicker extends StatelessWidget {
   const ThemePicker({super.key, required this.onPick});

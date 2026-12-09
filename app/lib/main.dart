@@ -81,6 +81,7 @@ class _SiegelAppState extends State<SiegelApp> {
   void initState() {
     super.initState();
     themeChoice.value = themeById(core.setting(key: 'theme'));
+    textSize.value = core.setting(key: 'text_size') ?? '';
     // DISC-08: links opened while the app runs, and the one it was started with.
     appChannel.setMethodCallHandler((call) async {
       if (call.method == 'link') _openLink(call.arguments as String);
@@ -196,6 +197,7 @@ class _SiegelAppState extends State<SiegelApp> {
     _chats = null;
     final fresh = await openCore();
     themeChoice.value = siegelThemes.first;
+    textSize.value = '';
     setState(() => core = fresh);
   }
 
@@ -227,6 +229,20 @@ class _SiegelAppState extends State<SiegelApp> {
       theme: theme.data(Brightness.light),
       darkTheme: theme.data(Brightness.dark),
       themeMode: theme.lightOnly ? ThemeMode.light : ThemeMode.system,
+      // The chosen text size on top of the phone's own.
+      builder: (context, child) => ValueListenableBuilder(
+        valueListenable: textSize,
+        builder: (context, size, _) {
+          final f = textSizes[size] ?? 1.0;
+          final mq = MediaQuery.of(context);
+          return f == 1.0
+              ? child!
+              : MediaQuery(
+                  data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(100) / 100 * f)),
+                  child: child!,
+                );
+        },
+      ),
       home: ready
           ? AppLock(
               core: core,
@@ -348,6 +364,41 @@ class SettingsScreen extends StatelessWidget {
               onTap: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LinkedDevicesScreen(core: core))),
             ),
+          ValueListenableBuilder(
+            valueListenable: textSize,
+            builder: (context, size, _) => ListTile(
+              leading: const Icon(Icons.format_size),
+              title: Text(t.textSize),
+              subtitle: Text(_textSizeName(t, size)),
+              onTap: () async {
+                final pick = await showDialog<String>(
+                  context: context,
+                  builder: (d) => SimpleDialog(
+                    title: Text(t.textSize),
+                    children: [
+                      RadioGroup<String>(
+                        groupValue: size,
+                        onChanged: (v) => Navigator.pop(d, v),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final s in textSizes.keys)
+                              RadioListTile<String>(
+                                value: s,
+                                title: Text(_textSizeName(t, s), textScaler: TextScaler.linear(textSizes[s]!)),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+                if (pick == null) return;
+                core.setSetting(key: 'text_size', value: pick);
+                textSize.value = pick;
+              },
+            ),
+          ),
           ChatBackgroundTile(core: core),
           if (!kIsWeb) AppLockSettings(core: core), // the browser has its PIN (W3)
           if (kIsWeb) WebPushTile(core: core),
@@ -576,3 +627,9 @@ class _ProfileState extends State<_Profile> {
     );
   }
 }
+
+String _textSizeName(AppLocalizations t, String size) => switch (size) {
+  'large' => t.textSizeLarge,
+  'xl' => t.textSizeXl,
+  _ => t.textSizeDefault,
+};

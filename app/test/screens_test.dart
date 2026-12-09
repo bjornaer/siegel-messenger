@@ -1019,6 +1019,14 @@ Widget wrap(Widget child) => MaterialApp(
   home: child,
 );
 
+/// A long press picks the message; its usual options are behind the bar's ⋮.
+Future<void> messageOptions(WidgetTester t, Finder message) async {
+  await t.longPress(message);
+  await t.pumpAndSettle();
+  await t.tap(find.byTooltip('Message options'));
+  await t.pumpAndSettle();
+}
+
 Future<void> tapText(WidgetTester t, String text) async {
   await t.ensureVisible(find.text(text)); // a tile scrolled to the edge can be tapped half off screen
   await t.pumpAndSettle();
@@ -1294,7 +1302,7 @@ void main() {
     await t.pumpAndSettle();
     expect(core.calls, contains('markRead'), reason: 'MSG-13: opening the chat reads it');
 
-    await t.longPress(find.text('lunch?'));
+    await messageOptions(t, find.text('lunch?'));
     await t.pumpAndSettle();
     await tapText(t, 'Reply');
     await t.enterText(find.widgetWithText(TextField, 'Message'), 'yes');
@@ -1305,12 +1313,12 @@ void main() {
     expect(core.history.values.first.last.replyTo, isNotNull, reason: 'MSG-07');
     expect(find.text('lunch?'), findsNWidgets(2), reason: 'quoted above the reply');
 
-    await t.longPress(find.text('lunch?').first);
+    await messageOptions(t, find.text('lunch?').first);
     await t.pumpAndSettle();
     await tapText(t, '👍');
     expect(find.text('👍'), findsOneWidget, reason: 'MSG-08');
 
-    await t.longPress(find.text('yes'));
+    await messageOptions(t, find.text('yes'));
     await t.pumpAndSettle();
     await tapText(t, 'Edit');
     await t.enterText(find.widgetWithText(TextField, 'Message'), 'yes!');
@@ -1322,7 +1330,7 @@ void main() {
     expect(find.text('yes'), findsOneWidget, reason: 'MSG-09: prior version viewable');
     await tapText(t, 'Close');
 
-    await t.longPress(find.text('yes!'));
+    await messageOptions(t, find.text('yes!'));
     await t.pumpAndSettle();
     await tapText(t, 'Delete for everyone');
     expect(find.textContaining('modified app could still keep a copy'), findsOneWidget, reason: 'MSG-11');
@@ -1849,7 +1857,7 @@ void main() {
     await t.pump();
     expect(find.byTooltip('Record a voice message'), findsNothing, reason: 'typing: Send');
 
-    await t.longPress(find.byType(AudioMessage));
+    await messageOptions(t, find.byType(AudioMessage));
     await t.pumpAndSettle();
     expect(find.text('Copy'), findsNothing, reason: 'nothing to copy');
     await tapText(t, 'Reply');
@@ -2165,7 +2173,7 @@ void main() {
     await t.pumpAndSettle();
     expect(opened.length, 3);
 
-    await t.longPress(find.text('plan.pdf'));
+    await messageOptions(t, find.text('plan.pdf'));
     await t.pumpAndSettle();
     expect(find.text('Save to device'), findsOneWidget);
     await tapText(t, 'Forward');
@@ -2303,6 +2311,61 @@ void main() {
     expect(themeById('nope').id, 'siegel', reason: 'unknown stored id falls back to the default');
   });
 
+  testWidgets('text size: Default, Large or Extra large in Settings, saved', (t) async {
+    final core = FakeCore()
+      ..registered = true
+      ..user = 'ana';
+    await t.pumpWidget(wrap(SettingsScreen(core: core, onDeleted: () async {})));
+    addTearDown(() => textSize.value = '');
+    await t.scrollUntilVisible(find.text('Text size'), 100);
+    await tapText(t, 'Text size');
+    await tapText(t, 'Extra large');
+    expect(core.settings['text_size'], 'xl');
+    expect(textSize.value, 'xl');
+    expect(textSizes[textSize.value], 1.5);
+    expect(find.text('Extra large'), findsOneWidget, reason: 'shown as the current choice');
+  });
+
+  testWidgets('pick several messages with a long press and forward them together, oldest first', (t) async {
+    final core = FakeCore()..registered = true;
+    final service = ChatService(core, onDeregistered: () {})..start();
+    addTearDown(service.dispose);
+    final id = await core.startChat(username: 'bob');
+    final other = await core.startChat(username: 'carol');
+    await core.sendText(groupId: id, text: 'first', mentions: const []);
+    await core.sendText(groupId: id, text: 'second', mentions: const []);
+    await core.sendText(groupId: id, text: 'third', mentions: const []);
+    await t.pumpWidget(wrap(ChatScreen(core: core, service: service, groupId: id)));
+    await t.pumpAndSettle();
+    await t.longPress(find.text('third'));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Message options'), findsOneWidget, reason: 'one picked: its options too');
+    await t.tap(find.text('first'));
+    await t.pumpAndSettle();
+    expect(find.text('2'), findsOneWidget);
+    expect(find.byTooltip('Message options'), findsNothing);
+    expect(find.byTooltip('Copy'), findsOneWidget, reason: 'all text');
+    await t.tap(find.byTooltip('Forward'));
+    await t.pumpAndSettle();
+    await tapText(t, '@carol');
+    expect(core.forwards, [base64Encode(other), base64Encode(other)]);
+    expect([for (final m in core.history[base64Encode(other)]!) m.text], ['first', 'third'], reason: 'oldest first');
+    expect(find.byTooltip('Forward'), findsNothing, reason: 'picking over');
+
+    // A tap toggles; back ends picking without leaving the chat.
+    await t.longPress(find.text('second'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('second'));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Forward'), findsNothing);
+    await t.longPress(find.text('second'));
+    await t.pumpAndSettle();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Forward'), findsNothing);
+    expect(find.byType(ChatScreen), findsOneWidget);
+  });
+
   testWidgets('contact profile: safety number, mute, block; message info (section 11)', (t) async {
     final core = FakeCore()..registered = true;
     final service = ChatService(core, onDeregistered: () {})..start();
@@ -2312,7 +2375,7 @@ void main() {
     await t.pumpWidget(wrap(ChatScreen(core: core, service: service, groupId: id)));
     await t.pumpAndSettle();
 
-    await t.longPress(find.text('hi bob'));
+    await messageOptions(t, find.text('hi bob'));
     await t.pumpAndSettle();
     await tapText(t, 'Message info');
     expect(find.text('@bob: Sent'), findsOneWidget);
@@ -2681,7 +2744,7 @@ void main() {
     core.receive(id, 'summit!');
     await t.pumpWidget(wrap(ChatScreen(core: core, service: service, groupId: id)));
     await t.pumpAndSettle();
-    await t.longPress(find.text('summit!'));
+    await messageOptions(t, find.text('summit!'));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('More reactions'));
     await t.pumpAndSettle();
@@ -2691,7 +2754,7 @@ void main() {
     expect(find.byType(EmojiPicker), findsNothing);
     expect(find.text('😀'), findsOneWidget, reason: 'shown under the bubble');
 
-    await t.longPress(find.text('summit!'));
+    await messageOptions(t, find.text('summit!'));
     await t.pumpAndSettle();
     final quick = find.ancestor(of: find.text('😀'), matching: find.byType(IconButton));
     expect(t.widget<IconButton>(quick.first).isSelected, isTrue, reason: 'ours, in the last quick slot');
@@ -2735,7 +2798,7 @@ void main() {
       reason: 'chat list, notifications',
     );
 
-    await t.longPress(find.byType(StickerMessage));
+    await messageOptions(t, find.byType(StickerMessage));
     await t.pumpAndSettle();
     expect(find.text('Save to device'), findsNothing, reason: 'stickers are saved to the collection instead');
     await tapText(t, 'Add to my stickers');
@@ -2946,7 +3009,7 @@ void main() {
     core.receive(id, 'nasty');
     await t.pumpWidget(wrap(ChatScreen(core: core, service: service, groupId: id)));
     await t.pumpAndSettle();
-    await t.longPress(find.text('nasty'));
+    await messageOptions(t, find.text('nasty'));
     await t.pumpAndSettle();
     await tapText(t, 'Report');
     expect(find.text('Messages to send (2 of 50)'), findsOneWidget, reason: "bob's two, not mine");

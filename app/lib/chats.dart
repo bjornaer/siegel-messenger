@@ -1425,8 +1425,8 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  /// MED-14: sends the message on to a chat the user picks.
-  Future<void> _forward(MessageView m) async {
+  /// MED-14: sends the messages on, oldest first, to a chat the user picks.
+  Future<void> _forward(List<MessageView> ms) async {
     final t = AppLocalizations.of(context)!;
     final chats = core.chats().where((c) => !c.request && !c.left).toList();
     final to = await showModalBottomSheet<Uint8List>(
@@ -1453,7 +1453,12 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
     );
     if (to == null) return;
-    await _run(() => core.forward(messageId: m.messageId, to: to));
+    final sorted = _inChatOrder(ms);
+    await _run(() async {
+      for (final m in sorted) {
+        await core.forward(messageId: m.messageId, to: to);
+      }
+    });
     if (mounted) toast(context, t.forwarded);
   }
 
@@ -1679,7 +1684,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 ListTile(
                   leading: const Icon(Icons.shortcut),
                   title: Text(t.forward),
-                  onTap: () => act(() => _forward(m)),
+                  onTap: () => act(() => _forward([m])),
                 ),
               if (!m.outgoing && !m.deleted && m.event == null && !m.keyChange)
                 ListTile(
@@ -1775,79 +1780,84 @@ class _ChatScreenState extends State<ChatScreen> {
       builder: (context, _) {
         final c = _summary();
         if (c == null) return Scaffold(appBar: SiegelBar());
-        return Scaffold(
-          appBar: SiegelBar(
-            title: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => c.isGroup
-                      ? GroupInfoScreen(core: core, service: widget.service, groupId: _group)
-                      : ContactProfileScreen(
-                          core: core,
-                          groupId: _group,
-                          onBlock: () {
-                            Navigator.of(context).pop(); // back to the chat, which closes once blocked
-                            _block(c);
-                          },
-                        ),
-                ),
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48), // CMP-05: tap target
-                child: Row(
-                  children: [
-                    Avatar(
-                      core: core,
-                      account: c.isGroup ? null : c.peerAccount,
-                      groupId: c.isGroup ? c.groupId : null,
-                      radius: 18,
+        final scaffold = Scaffold(
+          appBar: _picking
+              ? _pickBar(t, c)
+              : SiegelBar(
+                  title: InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => c.isGroup
+                            ? GroupInfoScreen(core: core, service: widget.service, groupId: _group)
+                            : ContactProfileScreen(
+                                core: core,
+                                groupId: _group,
+                                onBlock: () {
+                                  Navigator.of(context).pop(); // back to the chat, which closes once blocked
+                                  _block(c);
+                                },
+                              ),
+                      ),
                     ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48), // CMP-05: tap target
+                      child: Row(
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(child: Text(chatTitle(t, c), overflow: TextOverflow.ellipsis)),
-                              if (c.peerVerified) ...[
-                                const SizedBox(width: 6),
-                                Icon(Icons.verified_user, size: 18, semanticLabel: t.verified),
-                              ],
-                            ],
+                          Avatar(
+                            core: core,
+                            account: c.isGroup ? null : c.peerAccount,
+                            groupId: c.isGroup ? c.groupId : null,
+                            radius: 18,
                           ),
-                          if (widget.service.isTyping(_group))
-                            Text(
-                              c.isGroup
-                                  ? t.isTyping(memberName(t, core, widget.service.typingAccount(_group) ?? const []))
-                                  : t.typing,
-                              style: Theme.of(context).textTheme.labelMedium,
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(child: Text(chatTitle(t, c), overflow: TextOverflow.ellipsis)),
+                                    if (c.peerVerified) ...[
+                                      const SizedBox(width: 6),
+                                      Icon(Icons.verified_user, size: 18, semanticLabel: t.verified),
+                                    ],
+                                  ],
+                                ),
+                                if (widget.service.isTyping(_group))
+                                  Text(
+                                    c.isGroup
+                                        ? t.isTyping(
+                                            memberName(t, core, widget.service.typingAccount(_group) ?? const []),
+                                          )
+                                        : t.typing,
+                                    style: Theme.of(context).textTheme.labelMedium,
+                                  ),
+                              ],
                             ),
+                          ),
                         ],
                       ),
                     ),
+                  ),
+                  actions: [
+                    if (!c.request)
+                      IconButton(tooltip: t.searchInChat, icon: const Icon(Icons.search), onPressed: _search),
+                    if (!c.request && !c.isGroup)
+                      PopupMenuButton<void>(
+                        itemBuilder: (_) => [
+                          PopupMenuItem(onTap: () => _safety(c), child: Text(t.safetyNumber)),
+                          if (!c.left) PopupMenuItem(onTap: _repair, child: Text(t.repairChat)),
+                          PopupMenuItem(onTap: () => _report(c), child: Text(t.report)),
+                          PopupMenuItem(onTap: () => _block(c), child: Text(t.block)),
+                        ],
+                      ),
+                    if (!c.request && c.isGroup)
+                      PopupMenuButton<void>(
+                        itemBuilder: (_) => [PopupMenuItem(onTap: () => _report(c), child: Text(t.reportGroup))],
+                      ),
                   ],
                 ),
-              ),
-            ),
-            actions: [
-              if (!c.request) IconButton(tooltip: t.searchInChat, icon: const Icon(Icons.search), onPressed: _search),
-              if (!c.request && !c.isGroup)
-                PopupMenuButton<void>(
-                  itemBuilder: (_) => [
-                    PopupMenuItem(onTap: () => _safety(c), child: Text(t.safetyNumber)),
-                    if (!c.left) PopupMenuItem(onTap: _repair, child: Text(t.repairChat)),
-                    PopupMenuItem(onTap: () => _report(c), child: Text(t.report)),
-                    PopupMenuItem(onTap: () => _block(c), child: Text(t.block)),
-                  ],
-                ),
-              if (!c.request && c.isGroup)
-                PopupMenuButton<void>(
-                  itemBuilder: (_) => [PopupMenuItem(onTap: () => _report(c), child: Text(t.reportGroup))],
-                ),
-            ],
-          ),
           // The background runs behind the composer too; the message box is filled over it.
           body: ChatBackground(
             core: core,
@@ -1906,6 +1916,11 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
           ),
+        );
+        return PopScope(
+          canPop: !_picking, // back ends picking first
+          onPopInvokedWithResult: (popped, _) => popped ? null : setState(_picked.clear),
+          child: scaffold,
         );
       },
     );
@@ -2021,6 +2036,71 @@ class _ChatScreenState extends State<ChatScreen> {
 
   String? _flash;
 
+  /// Long-pressed messages: picked to forward or copy together; one alone has its usual
+  /// options (the ⋮ in the bar). An album is picked whole.
+  final _picked = <String, MessageView>{};
+  bool get _picking => _picked.isNotEmpty;
+
+  void _pick(List<MessageView> ms) => setState(() {
+    final keys = [for (final m in ms) base64Encode(m.messageId)];
+    if (keys.every(_picked.containsKey)) {
+      keys.forEach(_picked.remove);
+    } else {
+      for (final m in ms) {
+        _picked[base64Encode(m.messageId)] = m;
+      }
+    }
+  });
+
+  /// As they stand in the chat, oldest first (times can be equal: an album sent at once).
+  List<MessageView> _inChatOrder(Iterable<MessageView> ms) {
+    final at = {for (final (i, m) in core.messages(groupId: _group, limit: 1000).indexed) base64Encode(m.messageId): i};
+    int pos(MessageView m) => at[base64Encode(m.messageId)] ?? asInt(m.sentAt);
+    return ms.toList()..sort((a, b) => pos(a).compareTo(pos(b)));
+  }
+
+  static bool _forwardable(MessageView m) =>
+      !m.deleted && m.event == null && !m.keyChange && m.attachment?.viewOnce != true;
+
+  PreferredSizeWidget _pickBar(AppLocalizations t, ChatSummary c) {
+    final ms = _inChatOrder(_picked.values);
+    void done() => setState(_picked.clear);
+    return SiegelBar(
+      leading: IconButton(tooltip: t.cancel, icon: const Icon(Icons.close), onPressed: done),
+      title: Text('${ms.length}'),
+      actions: [
+        if (!c.request && ms.every(_forwardable))
+          IconButton(
+            tooltip: t.forward,
+            icon: const Icon(Icons.shortcut),
+            onPressed: () {
+              done();
+              _forward(ms);
+            },
+          ),
+        if (ms.every((m) => !m.deleted && m.attachment == null && m.event == null && !m.keyChange))
+          IconButton(
+            tooltip: t.copy,
+            icon: const Icon(Icons.copy),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: ms.map((m) => m.text).join('\n\n')));
+              done();
+              toast(context, t.copied);
+            },
+          ),
+        if (ms.length == 1)
+          IconButton(
+            tooltip: t.messageOptions,
+            icon: const Icon(Icons.more_vert),
+            onPressed: () {
+              done();
+              _actions(ms.single, c);
+            },
+          ),
+      ],
+    );
+  }
+
   /// Each album photo's ID → the album's newest, where the album shows.
   final _inAlbum = <String, String>{};
 
@@ -2075,7 +2155,7 @@ class _ChatScreenState extends State<ChatScreen> {
             SizedBox.square(
               dimension: side,
               child: GestureDetector(
-                onLongPress: () => _actions(p, c),
+                onLongPress: () => _pick(photos),
                 child: i < 3 || more <= 0
                     ? ImageMessage(core: core, message: p, tile: true)
                     : GestureDetector(
@@ -2206,6 +2286,16 @@ class _ChatScreenState extends State<ChatScreen> {
     final first = album?.first ?? m; // an album's quote is on its first photo
     final quoted = first.replyTo == null ? null : byId[base64Encode(first.replyTo!)];
     final failed = m.status == MessageStatus.failed;
+    final picked = (album ?? [m]).any((p) => _picked.containsKey(base64Encode(p.messageId)));
+    // Photos and videos fill their bubble but for a thin edge (as on WhatsApp); what's around
+    // them (sender, quote, time) keeps a little room of its own.
+    final kind = m.deleted || m.attachment == null ? null : kindOf(m.attachment!);
+    final media =
+        !sticker &&
+        !(m.attachment?.viewOnce ?? false) &&
+        (album != null || kind == AttachmentKind.image || kind == AttachmentKind.video);
+    Widget pad(Widget w) =>
+        media ? Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: w) : w;
 
     final counts = <String, int>{};
     for (final r in [
@@ -2216,7 +2306,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return AnimatedContainer(
       key: _keys.putIfAbsent(id, GlobalKey.new),
       duration: const Duration(milliseconds: 400),
-      color: colors.primary.withValues(alpha: _flash == id ? 0.2 : 0),
+      color: colors.primary.withValues(alpha: _flash == id || picked ? 0.2 : 0),
       child: Align(
         alignment: m.outgoing ? Alignment.centerRight : Alignment.centerLeft,
         // CMP-05: read as one message with its sender; Reply stands in for the swipe.
@@ -2231,13 +2321,15 @@ class _ChatScreenState extends State<ChatScreen> {
             onReply: m.deleted || c.request ? null : () => _reply(m),
             outgoing: m.outgoing,
             child: GestureDetector(
-              onLongPress: () => _actions(m, c),
+              onLongPress: () => _pick(album ?? [m]),
               onSecondaryTap: webUi ? () => _actions(m, c) : null, // a right click, in the browser
 
-              onTap: failed ? () => _run(() => core.retry(messageId: m.messageId)) : null,
+              onTap: _picking
+                  ? () => _pick(album ?? [m])
+                  : (failed ? () => _run(() => core.retry(messageId: m.messageId)) : null),
               child: Container(
                 margin: const EdgeInsets.symmetric(vertical: 3),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: media ? const EdgeInsets.all(3) : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
                 decoration: BoxDecoration(
                   color: grad != null || sticker
@@ -2250,104 +2342,119 @@ class _ChatScreenState extends State<ChatScreen> {
                       ? Border.all(color: colors.primary, width: 2)
                       : null,
                 ),
-                // As wide as its widest line; text starts left, time and ticks end right.
-                child: onGradient(
-                  context,
-                  grad,
-                  IntrinsicWidth(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (c.isGroup && !m.outgoing)
-                          ExcludeSemantics(
-                            // the bubble already says who sent it
-                            child: Text(
-                              memberName(t, core, m.senderAccount),
-                              style: small?.copyWith(
-                                color: memberColor(m.senderAccount, colors.surfaceContainerHighest),
-                                fontWeight: FontWeight.bold,
+                // As wide as its widest line; text starts left, time and ticks end right. While
+                // picking, taps pick: links, photos and players inside don't take them.
+                child: AbsorbPointer(
+                  absorbing: _picking,
+                  child: onGradient(
+                    context,
+                    grad,
+                    IntrinsicWidth(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (c.isGroup && !m.outgoing)
+                            ExcludeSemantics(
+                              // the bubble already says who sent it
+                              child: pad(
+                                Text(
+                                  memberName(t, core, m.senderAccount),
+                                  style: small?.copyWith(
+                                    color: memberColor(m.senderAccount, colors.surfaceContainerHighest),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        if (m.forwarded && !m.deleted)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.shortcut, size: 14, color: small?.color),
-                              const SizedBox(width: 4),
-                              Text(t.forwarded, style: small?.copyWith(fontStyle: FontStyle.italic)),
-                            ],
-                          ),
-                        if (first.replyTo != null && !m.deleted)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: GestureDetector(onTap: () => _jumpTo(first.replyTo!), child: _quoteOf(t, c, quoted)),
-                          ),
-                        if (m.deleted)
-                          Text(t.messageDeleted, style: const TextStyle(fontStyle: FontStyle.italic))
-                        else if (album != null)
-                          _album(album, c)
-                        else if (m.attachment != null)
-                          attachmentView(core, m, held: c.request)
-                        else if (locationOf(m.text) case final l?)
-                          ValueListenableBuilder(
-                            valueListenable: liveSharing,
-                            builder: (_, sharing, _) => LocationMessage(
-                              l,
-                              until: liveUntil(m.text),
-                              onStop: sharing.contains(id)
-                                  ? () => stopLive(core, m.messageId, early: true, changed: widget.service.refresh)
-                                  : null,
+                          if (m.forwarded && !m.deleted)
+                            pad(
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.shortcut, size: 14, color: small?.color),
+                                  const SizedBox(width: 4),
+                                  Text(t.forwarded, style: small?.copyWith(fontStyle: FontStyle.italic)),
+                                ],
+                              ),
                             ),
-                          )
-                        else ...[
-                          if (m.preview case final p?) LinkPreviewCard(p),
-                          Text.rich(formatText(m.text, onLink: openUrl)),
-                        ],
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if (m.edited &&
-                                !m.deleted &&
-                                locationOf(m.text) == null) // live locations update by editing
-                              GestureDetector(
-                                onTap: () => _history(m),
-                                child: Text('${t.edited} ', style: small),
+                          if (first.replyTo != null && !m.deleted)
+                            Padding(
+                              padding: media ? const EdgeInsets.fromLTRB(3, 3, 3, 4) : const EdgeInsets.only(bottom: 4),
+                              child: GestureDetector(
+                                onTap: () => _jumpTo(first.replyTo!),
+                                child: _quoteOf(t, c, quoted),
                               ),
-                            Text(_time(context, asInt(m.sentAt)), style: small),
-                            if (m.outgoing) ...[
-                              const SizedBox(width: 4),
-                              _status(
-                                t,
-                                m.status,
-                                colors,
-                                read: readTickColor(Theme.of(context)),
-                                muted: grad?.on.withValues(alpha: 0.75) ?? colors.onSurfaceVariant,
+                            ),
+                          if (m.deleted)
+                            Text(t.messageDeleted, style: const TextStyle(fontStyle: FontStyle.italic))
+                          else if (album != null)
+                            _album(album, c)
+                          else if (m.attachment != null)
+                            attachmentView(core, m, held: c.request)
+                          else if (locationOf(m.text) case final l?)
+                            ValueListenableBuilder(
+                              valueListenable: liveSharing,
+                              builder: (_, sharing, _) => LocationMessage(
+                                l,
+                                until: liveUntil(m.text),
+                                onStop: sharing.contains(id)
+                                    ? () => stopLive(core, m.messageId, early: true, changed: widget.service.refresh)
+                                    : null,
                               ),
-                            ],
+                            )
+                          else ...[
+                            if (m.preview case final p?) LinkPreviewCard(p),
+                            Text.rich(formatText(m.text, onLink: openUrl)),
                           ],
-                        ),
-                        if (failed)
-                          Text(
-                            t.notSentRetry,
-                            textAlign: TextAlign.end,
-                            style: small?.copyWith(color: colors.error),
-                          ),
-                        if (counts.isNotEmpty)
-                          Semantics(
-                            button: true,
-                            onTapHint: t.reactions,
-                            child: InkWell(
-                              onTap: () => _whoReacted(album ?? [m], c),
-                              child: Text(
-                                [for (final e in counts.entries) e.value > 1 ? '${e.key} ${e.value}' : e.key]
-                                    .join('  '),
-                                textAlign: TextAlign.end,
-                              ),
+                          pad(
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                if (m.edited &&
+                                    !m.deleted &&
+                                    locationOf(m.text) == null) // live locations update by editing
+                                  GestureDetector(
+                                    onTap: () => _history(m),
+                                    child: Text('${t.edited} ', style: small),
+                                  ),
+                                Text(_time(context, asInt(m.sentAt)), style: small),
+                                if (m.outgoing) ...[
+                                  const SizedBox(width: 4),
+                                  _status(
+                                    t,
+                                    m.status,
+                                    colors,
+                                    read: readTickColor(Theme.of(context)),
+                                    muted: grad?.on.withValues(alpha: 0.75) ?? colors.onSurfaceVariant,
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                      ],
+                          if (failed)
+                            Text(
+                              t.notSentRetry,
+                              textAlign: TextAlign.end,
+                              style: small?.copyWith(color: colors.error),
+                            ),
+                          if (counts.isNotEmpty)
+                            pad(
+                              Semantics(
+                                button: true,
+                                onTapHint: t.reactions,
+                                child: InkWell(
+                                  onTap: () => _whoReacted(album ?? [m], c),
+                                  child: Text(
+                                    [for (final e in counts.entries) e.value > 1 ? '${e.key} ${e.value}' : e.key]
+                                        .join('  '),
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
