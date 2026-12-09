@@ -145,9 +145,7 @@ jobs:
             ~/.gradle/caches
           key: light-${{ hashFiles('core/Cargo.lock', 'scripts/light-tool.sh') }}
       - run: command -v cargo-ndk || cargo install cargo-ndk --locked
-      - run: ./scripts/light-tool.sh
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+      - run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ./scripts/light-tool.sh # the runner's own NDK
 
   web:
     runs-on: ubuntu-latest
