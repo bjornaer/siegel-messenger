@@ -27,3 +27,7 @@ core/fuzz/coverage/
 
 # M8: the web app releases deploy.sh unpacks on the server
 /web-site/
+
+# The Light Phone tool: the core built by scripts/light-tool.sh, and its light-sdk checkout
+tool/src/main/jniLibs/
+.light-sdk/

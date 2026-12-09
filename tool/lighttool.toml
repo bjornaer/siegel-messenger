@@ -1,0 +1,9 @@
+[tool]
+id = "in.schlk.siegel.light"
+label = "Siegel"
+versionCode = 1
+versionName = "0.1.0"
+permissions = ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"]
+capabilities = []
+# scripts/light-tool.sh switches this to the LightOS emulator's package for local builds.
+serverPackage = "com.lightos"

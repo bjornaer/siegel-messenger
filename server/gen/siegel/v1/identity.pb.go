@@ -28,6 +28,7 @@ const (
 	Platform_PLATFORM_IOS         Platform = 1
 	Platform_PLATFORM_ANDROID     Platform = 2
 	Platform_PLATFORM_WEB         Platform = 3 // M8: a linked browser
+	Platform_PLATFORM_LIGHTOS     Platform = 4 // a Light Phone III tool: no Google services, no push yet (docs/light-phone.md)
 )
 
 // Enum value maps for Platform.
@@ -37,12 +38,14 @@ var (
 		1: "PLATFORM_IOS",
 		2: "PLATFORM_ANDROID",
 		3: "PLATFORM_WEB",
+		4: "PLATFORM_LIGHTOS",
 	}
 	Platform_value = map[string]int32{
 		"PLATFORM_UNSPECIFIED": 0,
 		"PLATFORM_IOS":         1,
 		"PLATFORM_ANDROID":     2,
 		"PLATFORM_WEB":         3,
+		"PLATFORM_LIGHTOS":     4,
 	}
 )
 
@@ -2993,12 +2996,13 @@ const file_siegel_v1_identity_proto_rawDesc = "" +
 	"\aentries\x18\x01 \x03(\v2\x19.siegel.v1.DirectoryEntryR\aentries\"2\n" +
 	"\x0eDirectoryEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\fR\x02id\x12\x10\n" +
-	"\x03box\x18\x02 \x01(\fR\x03box*^\n" +
+	"\x03box\x18\x02 \x01(\fR\x03box*t\n" +
 	"\bPlatform\x12\x18\n" +
 	"\x14PLATFORM_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fPLATFORM_IOS\x10\x01\x12\x14\n" +
 	"\x10PLATFORM_ANDROID\x10\x02\x12\x10\n" +
-	"\fPLATFORM_WEB\x10\x032\xea\x01\n" +
+	"\fPLATFORM_WEB\x10\x03\x12\x14\n" +
+	"\x10PLATFORM_LIGHTOS\x10\x042\xea\x01\n" +
 	"\x13RegistrationService\x12I\n" +
 	"\n" +
 	"RequestOtp\x12\x1c.siegel.v1.RequestOtpRequest\x1a\x1d.siegel.v1.RequestOtpResponse\x12=\n" +

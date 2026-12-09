@@ -125,6 +125,30 @@ jobs:
 
   # M8: the web app (web.siegel.schlk.in): the core through wasm-pack, then Flutter. The built
   # site is kept as an artifact; part 5 serves it.
+  # The Light Phone tool (docs/light-phone.md): the core cross-compiled with cargo-ndk, then tool/
+  # built inside the pinned light-sdk, so Light's plugin checks (allow-list, no Java, lint) run.
+  light:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: rustup toolchain install stable --profile minimal -t aarch64-linux-android -t x86_64-linux-android
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/bin/cargo-ndk
+            core/target
+            ~/.gradle/caches
+          key: light-${{ hashFiles('core/Cargo.lock', 'scripts/light-tool.sh') }}
+      - run: command -v cargo-ndk || cargo install cargo-ndk --locked
+      - run: ./scripts/light-tool.sh
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+
   web:
     runs-on: ubuntu-latest
     permissions:

@@ -130,6 +130,8 @@ fn storage<T>(r: core_store::Result<T>) -> Result<T, CoreError> {
 pub enum Platform {
     Ios,
     Android,
+    /// A Light Phone III tool (core-jni): no Google services, no push yet.
+    LightOs,
 }
 
 impl From<Platform> for pb::Platform {
@@ -137,6 +139,7 @@ impl From<Platform> for pb::Platform {
         match p {
             Platform::Ios => pb::Platform::Ios,
             Platform::Android => pb::Platform::Android,
+            Platform::LightOs => pb::Platform::Lightos,
         }
     }
 }

@@ -45,6 +45,7 @@ enum Platform {
   PLATFORM_IOS = 1;
   PLATFORM_ANDROID = 2;
   PLATFORM_WEB = 3; // M8: a linked browser
+  PLATFORM_LIGHTOS = 4; // a Light Phone III tool: no Google services, no push yet (docs/light-phone.md)
 }
 
 message VerifyResponse {
