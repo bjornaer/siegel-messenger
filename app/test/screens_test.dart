@@ -2366,6 +2366,37 @@ void main() {
     expect(find.byType(ChatScreen), findsOneWidget);
   });
 
+  testWidgets('one picked message gets the reaction bar; picked ones delete together', (t) async {
+    final core = FakeCore()..registered = true;
+    final service = ChatService(core, onDeregistered: () {})..start();
+    addTearDown(service.dispose);
+    final id = await core.startChat(username: 'bob');
+    await core.sendText(groupId: id, text: 'first', mentions: const []);
+    await core.sendText(groupId: id, text: 'second', mentions: const []);
+    await t.pumpWidget(wrap(ChatScreen(core: core, service: service, groupId: id)));
+    await t.pumpAndSettle();
+    await t.longPress(find.text('second'));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Reply'), findsOneWidget);
+    await t.tap(find.text('👍'));
+    await t.pumpAndSettle();
+    expect(find.text('👍'), findsOneWidget, reason: 'on the bubble; the bar and picking are gone');
+    expect(find.byTooltip('Forward'), findsNothing);
+
+    await t.longPress(find.text('first'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('second'));
+    await t.pumpAndSettle();
+    expect(find.text('❤️'), findsNothing, reason: 'two picked: no reaction bar');
+    expect(find.byTooltip('Reply'), findsNothing);
+    await t.tap(find.byTooltip('Delete'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete for me'));
+    await t.pumpAndSettle();
+    expect(find.text('first'), findsNothing);
+    expect(find.text('second'), findsNothing);
+  });
+
   testWidgets('contact profile: safety number, mute, block; message info (section 11)', (t) async {
     final core = FakeCore()..registered = true;
     final service = ChatService(core, onDeregistered: () {})..start();

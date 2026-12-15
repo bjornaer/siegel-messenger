@@ -1634,16 +1634,36 @@ class _ChatScreenState extends State<ChatScreen> {
     if (emoji != null) await _run(() => core.react(groupId: _group, messageId: m.messageId, emoji: emoji));
   }
 
-  /// Long-press actions. Edit and delete-for-everyone only show inside their windows;
-  /// the core checks the same rules (MSG-09, MSG-11).
-  void _actions(MessageView m, ChatSummary c) {
+  /// The quick reactions and the full picker; [act] runs the choice (closing what showed them).
+  List<Widget> _reactionButtons(MessageView m, ChatSummary c, void Function(VoidCallback) act) {
     final t = AppLocalizations.of(context)!;
-    final age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(asInt(m.sentAt)));
     final me = c.isGroup ? myAccount(core, _group) : null;
     final mine = m.reactions
         .where((r) => c.isGroup ? listEquals(r.account, me) : !listEquals(r.account, c.peerAccount))
         .firstOrNull
         ?.emoji;
+    return [
+      // A reaction from the full picker takes the last quick slot, selected.
+      for (final e in mine == null || _emojis.contains(mine) ? _emojis : [..._emojis.take(5), mine])
+        IconButton(
+          isSelected: e == mine,
+          icon: Text(e, style: const TextStyle(fontSize: 24)),
+          onPressed: () =>
+              act(() => _run(() => core.react(groupId: _group, messageId: m.messageId, emoji: e == mine ? '' : e))),
+        ),
+      IconButton(
+        tooltip: t.moreReactions,
+        icon: const Icon(Icons.add_reaction_outlined),
+        onPressed: () => act(() => _pickReaction(m)),
+      ),
+    ];
+  }
+
+  /// Long-press actions. Edit and delete-for-everyone only show inside their windows;
+  /// the core checks the same rules (MSG-09, MSG-11).
+  void _actions(MessageView m, ChatSummary c) {
+    final t = AppLocalizations.of(context)!;
+    final age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(asInt(m.sentAt)));
     void act(VoidCallback f) {
       Navigator.pop(context);
       f();
@@ -1657,27 +1677,7 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Wrap(
             children: [
               if (!m.deleted && !c.request)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    // A reaction from the full picker takes the last quick slot, selected.
-                    for (final e in mine == null || _emojis.contains(mine) ? _emojis : [..._emojis.take(5), mine])
-                      IconButton(
-                        isSelected: e == mine,
-                        icon: Text(e, style: const TextStyle(fontSize: 24)),
-                        onPressed: () => act(
-                          () => _run(
-                            () => core.react(groupId: _group, messageId: m.messageId, emoji: e == mine ? '' : e),
-                          ),
-                        ),
-                      ),
-                    IconButton(
-                      tooltip: t.moreReactions,
-                      icon: const Icon(Icons.add_reaction_outlined),
-                      onPressed: () => act(() => _pickReaction(m)),
-                    ),
-                  ],
-                ),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: _reactionButtons(m, c, act)),
               if (!m.deleted && !c.request)
                 ListTile(leading: const Icon(Icons.reply), title: Text(t.reply), onTap: () => act(() => _reply(m))),
               if (!m.deleted && m.event == null && !m.keyChange && m.attachment?.viewOnce != true)
@@ -1867,6 +1867,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: Stack(
                     children: [
                       _messages(context, c),
+                      if (_picking && !c.request && _oneMessage && !_picked.values.first.deleted)
+                        Positioned(left: 0, top: 0, child: _reactionBar(c)),
                       PositionedDirectional(
                         end: 12,
                         bottom: 12,
@@ -2041,7 +2043,18 @@ class _ChatScreenState extends State<ChatScreen> {
   final _picked = <String, MessageView>{};
   bool get _picking => _picked.isNotEmpty;
 
-  void _pick(List<MessageView> ms) => setState(() {
+  /// One message picked, or one album.
+  bool get _oneMessage =>
+      _picked.length == 1 ||
+      (_picked.keys.every(_inAlbum.containsKey) && _picked.keys.map((k) => _inAlbum[k]).toSet().length == 1);
+
+  /// One picked message gets the reaction bar (as on WhatsApp), above it, or below when it's
+  /// near the top.
+  final _barLink = LayerLink();
+  bool _barBelow = false;
+
+  void _pick(List<MessageView> ms, [Offset? at]) => setState(() {
+    if (at != null) _barBelow = at.dy < MediaQuery.paddingOf(context).top + kToolbarHeight + 140;
     final keys = [for (final m in ms) base64Encode(m.messageId)];
     if (keys.every(_picked.containsKey)) {
       keys.forEach(_picked.remove);
@@ -2062,22 +2075,25 @@ class _ChatScreenState extends State<ChatScreen> {
   static bool _forwardable(MessageView m) =>
       !m.deleted && m.event == null && !m.keyChange && m.attachment?.viewOnce != true;
 
+  /// WhatsApp's bar while picking: the quick actions, and ⋮ for all of them (one message).
   PreferredSizeWidget _pickBar(AppLocalizations t, ChatSummary c) {
     final ms = _inChatOrder(_picked.values);
+    final one = _oneMessage;
     void done() => setState(_picked.clear);
     return SiegelBar(
       leading: IconButton(tooltip: t.cancel, icon: const Icon(Icons.close), onPressed: done),
       title: Text('${ms.length}'),
       actions: [
-        if (!c.request && ms.every(_forwardable))
+        if (one && !c.request && !ms.last.deleted)
           IconButton(
-            tooltip: t.forward,
-            icon: const Icon(Icons.shortcut),
+            tooltip: t.reply,
+            icon: const Icon(Icons.reply),
             onPressed: () {
               done();
-              _forward(ms);
+              _reply(ms.last);
             },
           ),
+        IconButton(tooltip: t.delete, icon: const Icon(Icons.delete_outline), onPressed: () => _deletePicked(ms, done)),
         if (ms.every((m) => !m.deleted && m.attachment == null && m.event == null && !m.keyChange))
           IconButton(
             tooltip: t.copy,
@@ -2088,17 +2104,60 @@ class _ChatScreenState extends State<ChatScreen> {
               toast(context, t.copied);
             },
           ),
-        if (ms.length == 1)
+        if (!c.request && ms.every(_forwardable))
+          IconButton(
+            tooltip: t.forward,
+            icon: const Icon(Icons.shortcut),
+            onPressed: () {
+              done();
+              _forward(ms);
+            },
+          ),
+        if (one)
           IconButton(
             tooltip: t.messageOptions,
             icon: const Icon(Icons.more_vert),
             onPressed: () {
               done();
-              _actions(ms.single, c);
+              _actions(ms.last, c);
             },
           ),
       ],
     );
+  }
+
+  /// Delete for me, or for everyone when every one picked is ours and still inside the window.
+  Future<void> _deletePicked(List<MessageView> ms, VoidCallback done) async {
+    final t = AppLocalizations.of(context)!;
+    final everyone = ms.every(
+      (m) =>
+          m.outgoing &&
+          !m.deleted &&
+          m.status != MessageStatus.failed &&
+          DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(asInt(m.sentAt))) < _deleteWindow,
+    );
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(t.delete),
+        content: everyone ? Text(t.deleteForEveryoneBody) : null, // MSG-11: promise no more than this
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(t.cancel)),
+          TextButton(onPressed: () => Navigator.pop(d, 'me'), child: Text(t.deleteForMe)),
+          if (everyone) TextButton(onPressed: () => Navigator.pop(d, 'all'), child: Text(t.deleteForEveryone)),
+        ],
+      ),
+    );
+    if (choice == null || !mounted) return;
+    done();
+    for (final m in ms) {
+      if (choice == 'all') {
+        await _run(() => core.deleteForEveryone(groupId: _group, messageId: m.messageId));
+      } else {
+        core.deleteForMe(messageId: m.messageId);
+      }
+    }
+    widget.service.refresh();
   }
 
   /// Each album photo's ID → the album's newest, where the album shows.
@@ -2155,7 +2214,7 @@ class _ChatScreenState extends State<ChatScreen> {
             SizedBox.square(
               dimension: side,
               child: GestureDetector(
-                onLongPress: () => _pick(photos),
+                onLongPressStart: (d) => _pick(photos, d.globalPosition),
                 child: i < 3 || more <= 0
                     ? ImageMessage(core: core, message: p, tile: true)
                     : GestureDetector(
@@ -2303,7 +2362,7 @@ class _ChatScreenState extends State<ChatScreen> {
     ]) {
       counts[r.emoji] = (counts[r.emoji] ?? 0) + 1;
     }
-    return AnimatedContainer(
+    final row = AnimatedContainer(
       key: _keys.putIfAbsent(id, GlobalKey.new),
       duration: const Duration(milliseconds: 400),
       color: colors.primary.withValues(alpha: _flash == id || picked ? 0.2 : 0),
@@ -2321,7 +2380,7 @@ class _ChatScreenState extends State<ChatScreen> {
             onReply: m.deleted || c.request ? null : () => _reply(m),
             outgoing: m.outgoing,
             child: GestureDetector(
-              onLongPress: () => _pick(album ?? [m]),
+              onLongPressStart: (d) => _pick(album ?? [m], d.globalPosition),
               onSecondaryTap: webUi ? () => _actions(m, c) : null, // a right click, in the browser
 
               onTap: _picking
@@ -2460,6 +2519,33 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+    return picked && _oneMessage ? CompositedTransformTarget(link: _barLink, child: row) : row;
+  }
+
+  /// WhatsApp's reaction bar, over the one picked message; it follows it as the chat scrolls.
+  Widget _reactionBar(ChatSummary c) {
+    final m = _inChatOrder(_picked.values).last;
+    return CompositedTransformFollower(
+      link: _barLink,
+      showWhenUnlinked: false,
+      targetAnchor: _barBelow ? Alignment.bottomCenter : Alignment.topCenter,
+      followerAnchor: _barBelow ? Alignment.topCenter : Alignment.bottomCenter,
+      child: Material(
+        elevation: 6,
+        borderRadius: BorderRadius.circular(32),
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: _reactionButtons(m, c, (f) {
+              setState(_picked.clear);
+              f();
+            }),
           ),
         ),
       ),
